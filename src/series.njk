@@ -127,11 +127,17 @@ eleventyExcludeFromCollections: true
       {%- endfor %}
 
       <div class="tsub">3. Which {{ w.series.unit }}s?</div>
-      <p class="tpplnote">As many as you like.</p>
+      <p class="tpplnote">As many as you like.{% if w.series.monthCap %} Past a few {{ w.series.unit }}s in a month, you pay the month price instead.{% endif %}</p>
+      {%- if w.series.calendar %}
+      {#- filled by wfs-series-panel.js from the rows below, which stay as the
+          no-JS fallback and as the source of truth for what's ticked -#}
+      <div class="tcal" id="tCal" hidden></div>
+      {%- endif %}
+      <div class="tdates" id="tDates">
       {%- for s in ws %}
-      <label class="trow tdate" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}">
+      <label class="trow tdate" id="d-{{ s.key }}" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}" data-focus="{{ s.focus or '' }}">
         <input type="checkbox" class="tdcheck">
-        <span class="tinfo"><b>{{ s.day }}</b><small>{{ s.time }} &middot; <a href="{{ s.path }}">details</a></small></span>
+        <span class="tinfo"><b>{{ s.day }}</b><small>{% if s.focus %}{{ s.focus }} &middot; {% endif %}{{ s.time }} &middot; <a href="{{ s.path }}">details</a></small></span>
         <span class="tixcap"></span>
         {%- for t in registrationTypes %}
         {%- if t.people or not s.freeOnly or t.price == 0 %}
@@ -146,8 +152,20 @@ eleventyExcludeFromCollections: true
               data-sub="{{ t.label }}"></span>
         {%- endif %}
         {%- endfor %}
+        {%- if w.series.monthCap %}
+        {#- a day covered by the month price: $0 here, the money is on the
+            month line (def-pass-…) -#}
+        <span class="tcarrier" hidden
+              data-tier="pass"
+              data-pid="tix-{{ s.key }}-pass"
+              data-unit="0"
+              data-kind="reg"
+              data-line="{{ s.cartName }}"
+              data-sub="Covered by month price"></span>
+        {%- endif %}
       </label>
       {%- endfor %}
+      </div>
     </div>
 
     <div class="tixbar">
@@ -174,7 +192,8 @@ eleventyExcludeFromCollections: true
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>{% include "wfs-basket.js" %}</script>
   <script>{% include "wfs-basket-ui.js" %}</script>
-  <script>window.WFS_SERIES_UNIT={{ w.series.unit | dump | safe }};</script>
+  <script>window.WFS_SERIES_UNIT={{ w.series.unit | dump | safe }};
+  window.WFS_SERIES={slug:{{ w.slug | dump | safe }}, title:{{ w.title | dump | safe }}, cap:{{ (w.series.monthCap or {}) | dump | safe }}, calendar:{{ "true" if w.series.calendar else "false" }}};</script>
   <script>{% include "wfs-series-panel.js" %}</script>
 </body>
 </html>

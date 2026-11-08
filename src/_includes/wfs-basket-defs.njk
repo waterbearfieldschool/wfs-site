@@ -28,6 +28,28 @@
     data-item-quantity="1">kit</button>
   {%- endif %}
   {%- endfor %}
+  {#- Month price for a series with `monthCap`: one product per series, month
+      and capped type. The days it covers go in the basket as $0 "-pass" lines,
+      so each day still counts against its own capacity. -#}
+  {%- for w in seriesList %}{% if w.series.monthCap %}
+  {%- set seen = "" %}
+  {%- for s in sessions | forWorkshop(w.slug) %}
+  {%- set ym = s.date | truncate(7, true, "") %}
+  {%- if seen.indexOf(ym) < 0 %}
+  {%- set seen = seen + ym + " " %}
+  {%- for tier, cap in w.series.monthCap %}
+  <button class="snipcart-add-item" id="def-pass-{{ w.slug }}-{{ ym }}-{{ tier }}"
+    data-item-id="pass-{{ w.slug }}-{{ ym }}-{{ tier }}"
+    data-item-name="{{ w.title }} · {{ s.month }} · month ({{ tier }})"
+    data-item-price="{{ cap }}.00"
+    data-item-url="{{ site.url }}/"
+    data-item-description="Every {{ w.title }} date you chose in {{ s.month }}, at the month price."
+    data-item-shippable="false"
+    data-item-quantity="1">pass</button>
+  {%- endfor %}
+  {%- endif %}
+  {%- endfor %}
+  {%- endif %}{% endfor %}
 </div>
 
 {# Uses site.snipcartApiKey deliberately. The other key in this repo's history,

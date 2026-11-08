@@ -67,7 +67,8 @@ eleventyExcludeFromCollections: true
       <div class="wband" style="background:linear-gradient(transparent,{{ s.color }}f2)"><h1>{{ s.title }}</h1></div>
     </div>
 
-    <p class="wblurb">{{ s.day }} · {{ s.time }} · {{ s.place }}</p>
+    {%- if s.focus %}<p class="wblurb" style="margin-bottom:2px">This day: <b>{{ s.focus }}</b></p>{% endif %}
+    <p class="wblurb">{{ s.day }} · {{ s.time }} · {{ s.place }}{% if s.series %} · <a href="{{ s.series.path }}">all {{ s.category }}</a>{% endif %}</p>
 
     <div class="wsec">
       {% for p in s.about %}<p>{{ p }}</p>{% endfor %}

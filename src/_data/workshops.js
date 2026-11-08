@@ -86,21 +86,30 @@ module.exports = [
     ]
   },
   {
-    slug: "winterplanting",
-    // Follows on from farmtryout (Nov 2026): the same morning at the farm,
-    // renamed and shortened to 10-12, four days a week. Its own slug so the
-    // past lettuce days keep their name. Not a series, so each day has its own
-    // page and is booked on its own.
-    cartShort: "Winter Planting & Trail Hike",
-    title: "Winter Planting & Trail Hike",
-    short: "Planting",
+    slug: "winterfarm",
+    // One program, run as a series: kids and caregivers, 10-12, several
+    // mornings a week, each day with its own focus (the session file's
+    // `focus`). Pick days one at a time; past the month cap the days are
+    // covered by one month line instead (see monthCap and wfs-series-panel.js).
+    series: {
+      path: "/winter-farm-days/",
+      when: "Mon · Tue · Wed · Fri",
+      unit: "day",
+      calendar: true,
+      // per group, per calendar month, by registration type; types not listed
+      // here (free, teach) have no cap. PLACEHOLDER figures, Nov 2026.
+      monthCap: { standard: 100, supporter: 200 },
+    },
+    cartShort: "Winter Farm Day",
+    title: "Winter Farm Days",
+    short: "Winter Farm",
     color: "#8a6d1f",
     img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
     imgPos: "72% 50%",
-    blurb: "Help plant winter crops in the hoop house, check on the lettuce, then come with us on a short plant identification hike in the woods. A good way to see if Winter Farm Days are a fit.",
+    blurb: "Mornings on the farm for kids and their grown-ups. Each day has its own focus: planting, cold frames, rain barrels, solar, mapping, zines. Come for a day, a few, or the whole month.",
     about: [
-      "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops. Come help us plant, check on the lettuce, do a little watering. And it'll be fun to have you back during the next weeks to check on what you've planted! We'll also be doing a short hike in the woods, looking to see what plants we can identify, and placing them on a map.",
-      "It's also a chance to get a feel for Winter Farm Days, coming soon: cold frames, rain barrels, solar, mapping the farm, and zines. So if you'd like to watch what you planted grow, and try out some other fun activities, plan to come back for Winter Farm Days! Sign-ups will open soon, by the day or by the month."
+      "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops, and Winter Farm Days are how we'll look after it: planting, watering, and checking on what's growing, alongside cold frames, rain barrels, solar, mapping the farm, and zines.",
+      "Each morning has its own focus, shown on its date below. Come to one, a few, or every day this month. Past a few days, the month price kicks in automatically."
     ],
     forWhom: "Ages 6 to adult. Kids should be interested in, and ready to be trained on, small hand tools. An adult caregiver needs to accompany kids under 14.",
     bring: "Closed‑toe shoes, warm layers and weather‑appropriate clothing. Tools and materials are provided.",

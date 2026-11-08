@@ -290,6 +290,10 @@ eleventyExcludeFromCollections: true
   .dc2-blurb{font-size:.92rem;margin:0 0 9px}
   .dc2-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .dc2-actions .btn-reg{margin:0}
+  .dc2-focus{font-size:.84rem;color:#8a6d1f;margin:-2px 0 6px}
+  .dc2-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 12px}
+  .dc2-chip{font-size:.76rem;font-weight:700;color:var(--accent-d);text-decoration:none;border:1.5px solid #e2d6b6;background:#fffaf0;border-radius:7px;padding:3px 8px}
+  .dc2-chip:hover{border-color:var(--accent)}
   .dc2-main h3 a{color:inherit;text-decoration:none}
   .dc2-main h3 a:hover{text-decoration:underline}
   .daycard2.target{outline:2px solid #c8901f;box-shadow:0 0 0 4px #fdf3d6,0 3px 12px rgba(0,0,0,.05)}
@@ -482,12 +486,26 @@ eleventyExcludeFromCollections: true
           <a class="dc2-date" href="{{ href }}">{% if s.proposed %}Date TBA{% elif s.series %}{{ s.series.when }} · {{ s.time }}{% else %}{{ s.day }} · {{ s.time }}{% endif %}</a>
           <h3><a href="{{ href }}">{{ s.title }}</a></h3>
           <div class="dc2-meta">{{ s.place }}</div>
+          {%- if s.series and s.series.calendar %}
+          {#- a calendar series lists its dates as chips; past ones are dropped
+              by the script at the foot of the page. The focus shown is the
+              first date's, until the script finds the first one still ahead. -#}
+          {%- set run = sessions | forWorkshop(s.slug) %}
+          {%- if run[0].focus %}<div class="dc2-focus" data-focus>Next up: <b>{{ run[0].focus }}</b></div>{% endif %}
           <p class="dc2-blurb">{{ s.cardBlurb }}</p>
+          <div class="dc2-chips">
+            {%- for d in run %}
+            <a class="dc2-chip" href="{{ s.series.path }}#d-{{ d.key }}" data-date="{{ d.date }}" data-focus="{{ d.focus or '' }}">{{ d.day | replace(" · ", " ") }}</a>
+            {%- endfor %}
+          </div>
+          {%- else %}
+          <p class="dc2-blurb">{{ s.cardBlurb }}</p>
+          {%- endif %}
           <div class="dc2-actions">
             {%- if s.proposed %}
             <a class="btn-plan" href="{{ s.path }}">Being planned &mdash; see the idea</a>
             {%- else %}
-            <a class="btn-reg" href="{{ href }}">Register</a>
+            <a class="btn-reg" href="{{ href }}">{% if s.series and s.series.calendar %}Choose your days{% else %}Register{% endif %}</a>
             {%- endif %}
             <details class="dc2-details"><summary><span class="d-more">More details ▾</span><span class="d-less">Fewer details ▴</span></summary>
               <div class="dc2-more">
@@ -795,5 +813,20 @@ eleventyExcludeFromCollections: true
   });
 </script>
 
+<script>
+/* calendar-series cards: drop dates already past (the build only knows the day
+   it was built) and name the focus of the first one still ahead */
+(function(){
+  var n=new Date(), today=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  document.querySelectorAll('.dc2-chips').forEach(function(box){
+    var next=null;
+    box.querySelectorAll('.dc2-chip[data-date]').forEach(function(c){
+      if(c.dataset.date<today) c.remove(); else if(!next) next=c;
+    });
+    var f=box.parentNode.querySelector('[data-focus] b');
+    if(f && next && next.dataset.focus) f.textContent=next.dataset.focus;
+  });
+})();
+</script>
 </body>
 </html>

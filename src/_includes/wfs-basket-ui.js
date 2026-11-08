@@ -83,7 +83,15 @@
 
   body.addEventListener('click', function(e){
     var rm=e.target.closest('.bkl-rm'); if(!rm) return;
-    window.wfsBasket.set(rm.dataset.id, 0);
+    var B=window.wfsBasket, id=rm.dataset.id;
+    // a month line takes the $0 days it was paying for with it, or they would
+    // stay behind as free places
+    // (and the kids/adults lines riding along on those days)
+    var keys={};
+    B.lines().forEach(function(l){ if(l.pass===id) keys[l.key]=1; });
+    B.lines().filter(function(l){ return l.kind==='reg' && keys[l.key]; })
+             .forEach(function(l){ B.set(l.id, 0); });
+    B.set(id, 0);
   });
 
   function say(t, bad){ msg.textContent=t||''; msg.className='bk-msg'+(bad?' bad':''); }

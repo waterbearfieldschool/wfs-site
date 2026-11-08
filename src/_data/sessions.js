@@ -77,7 +77,12 @@ module.exports = () => fs
       project: fm.project || null,
       title: project,
       about: about,
-      cardBlurb: (fm.about && fm.about[0]) || w.blurb,
+      // a series card speaks for the whole run, so it takes the workshop's
+      // blurb, not one date's own `about`
+      cardBlurb: (!w.series && fm.about && fm.about[0]) || w.blurb,
+      // what this particular date of a series is about, e.g. "Winter Planting
+      // & Trail Hike" on a Winter Farm Day; shown on the date and the card
+      focus: fm.focus || null,
       forWhom: fm.forWhom || w.forWhom,
       bring: fm.bring || w.bring,
       // confirmation-email-only text (scripts/wfs-confirm): a shorter "who it's for"
