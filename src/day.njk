@@ -71,7 +71,7 @@ eleventyExcludeFromCollections: true
     <p class="wblurb">{{ s.day }} · {{ s.time }} · {{ s.place }}{% if s.series %} · <a href="{{ s.series.path }}">all {{ s.category }}</a>{% endif %}</p>
 
     <div class="wsec">
-      {% for p in s.about %}<p>{{ p }}</p>{% endfor %}
+      {% for p in s.about %}<p>{{ p | safe }}</p>{% endfor %}
     </div>
 
     {%- if s.proposed %}

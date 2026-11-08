@@ -291,6 +291,7 @@ eleventyExcludeFromCollections: true
   .dc2-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .dc2-actions .btn-reg{margin:0}
   .dc2-focus{font-size:.84rem;color:#8a6d1f;margin:-2px 0 6px}
+  .dc2-cardfocus b{color:var(--accent-d)}
   .dc2-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 12px}
   .dc2-chip{font-size:.76rem;font-weight:700;color:var(--accent-d);text-decoration:none;border:1.5px solid #e2d6b6;background:#fffaf0;border-radius:7px;padding:3px 8px}
   .dc2-chip:hover{border-color:var(--accent)}
@@ -493,6 +494,7 @@ eleventyExcludeFromCollections: true
           {%- set run = sessions | forWorkshop(s.slug) %}
           {%- if run[0].focus %}<div class="dc2-focus" data-focus>Next up: <b>{{ run[0].focus }}</b></div>{% endif %}
           <p class="dc2-blurb">{{ s.cardBlurb }}</p>
+          {%- if s.cardFocus %}<p class="dc2-blurb dc2-cardfocus"><b>{{ s.cardFocus.label }}</b> {{ s.cardFocus.text }}</p>{% endif %}
           <div class="dc2-chips">
             {%- for d in run %}
             <a class="dc2-chip" href="{{ s.series.path }}#d-{{ d.key }}" data-date="{{ d.date }}" data-focus="{{ d.focus or '' }}">{{ d.day | replace(" · ", " ") }}</a>
@@ -509,7 +511,7 @@ eleventyExcludeFromCollections: true
             {%- endif %}
             <details class="dc2-details"><summary><span class="d-more">More details ▾</span><span class="d-less">Fewer details ▴</span></summary>
               <div class="dc2-more">
-                {% for p in s.about %}<p>{{ p }}</p>{% endfor %}
+                {% for p in s.about %}<p>{{ p | safe }}</p>{% endfor %}
                 <dl class="dc2-facts">
                   <div><dt>Where</dt><dd>{{ s.location }}<br><span style="color:var(--muted)">{{ s.locationNote }}</span></dd></div>
                   <div><dt>Who</dt><dd>{{ s.forWhom }}</dd></div>

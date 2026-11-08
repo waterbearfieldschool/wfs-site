@@ -76,7 +76,7 @@ eleventyExcludeFromCollections: true
     <p class="wblurb">{{ w.series.when }}{% if not w.series.whenHasTime %} · {{ first.time }}{% endif %} · {{ first.place }}</p>
 
     <div class="wsec">
-      {% for p in w.about %}<p>{{ p }}</p>{% endfor %}
+      {% for p in w.about %}<p>{{ p | safe }}</p>{% endfor %}
     </div>
 
     {#- One choice for the whole series, then the dates. Steps 1 and 2 are

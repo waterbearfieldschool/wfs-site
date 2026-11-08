@@ -83,6 +83,9 @@ module.exports = () => fs
       // what this particular date of a series is about, e.g. "Winter Planting
       // & Trail Hike" on a Winter Farm Day; shown on the date and the card
       focus: fm.focus || null,
+      // a series' own line for the homepage card, e.g. {label: "November
+      // focus: Mesh Radio.", text: "..."}
+      cardFocus: w.cardFocus || null,
       forWhom: fm.forWhom || w.forWhom,
       bring: fm.bring || w.bring,
       // confirmation-email-only text (scripts/wfs-confirm): a shorter "who it's for"

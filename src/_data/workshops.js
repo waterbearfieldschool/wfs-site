@@ -142,15 +142,23 @@ module.exports = [
       monthCapFor: { "2026-11": { standard: 50, supporter: 100 } },
       bookAheadHours: 24,
     },
-    cartShort: "Transition Engineering",
-    title: "Transition Engineering",
+    // the month's focus is in the title while there is one focus a month
+    cartShort: "TE: Mesh Radio",
+    title: "Transition Engineering: Mesh Radio",
     short: "Transition Eng.",
     color: "#3f6b2f",
     img: "/v6img/ws-mesh.jpg",
-    blurb: "Resilient technologies for living off grid in a decentralized way: food, water, energy, communications, heating and cooling. November's focus: mesh radio.",
+    blurb: "Transition engineering: resilient, decentralized approaches to food, water, energy, communications, heating and cooling.",
+    // shown on the homepage card under the blurb
+    cardFocus: {
+      label: "November focus: Mesh Radio.",
+      text: "Learn to use and build inexpensive radios that allow for local, secure communication even if the grid is down."
+    },
+    // HTML (links, emphasis): rendered unescaped
     about: [
-      "How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? Each month takes one of these and builds it for real.",
-      "For the rest of November the focus is mesh radio: learning how to use and build inexpensive, unlicensed radio technologies that let us communicate securely when the grid is down."
+      "How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? In our Transition Engineering series, we learn to build and repair working, decentralized systems in each of these areas.",
+      "November's focus is on <a href=\"https://www.youtube.com/watch?v=AsKzbXKYMOk\">mesh radio</a>: small, inexpensive radio devices (around $30) that are able to send and relay messages <em>without</em> relying on cellular towers or the internet. These devices connect to your smartphone via Bluetooth, then use LoRa (Long Range) radio technology to communicate with other mesh nodes up to several miles away, even if the cellular network or power grid is down.",
+      "In our meetings, we'll be learning to use pre-built mesh radio devices, how to build our own, and how to deploy mesh radio repeaters to extend the network."
     ],
     forWhom: "Adults and teens 14+.",
     bring: "A laptop if you have one, and a phone. Radios and parts are provided.",
