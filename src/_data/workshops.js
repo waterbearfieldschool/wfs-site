@@ -105,7 +105,7 @@ module.exports = [
       bookAheadHours: 24,
     },
     cartShort: "Winter Farm Day",
-    title: "Winter Farm Days",
+    title: "Winter Farm Days: Planting & Hiking",
     short: "Winter Farm",
     color: "#8a6d1f",
     img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
