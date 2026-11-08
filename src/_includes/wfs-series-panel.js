@@ -103,6 +103,19 @@
       teachWhat.focus();
       return;
     }
+    // extra people ride along on a main registration, one date at a time
+    var alone=panels.filter(function(p){
+      var extra=0, main=0;
+      rowsOf(p).forEach(function(r){
+        if(r.dataset.kind==='kit') return;
+        if(/-household$/.test(r.dataset.pid)) extra+=qtyOf(r); else main+=qtyOf(r);
+      });
+      return extra && !main;
+    });
+    if(alone.length){
+      window.wfsToast && window.wfsToast('Please choose a registration for your group on each '+UNIT+' first, then add the extra people.');
+      return;
+    }
     // Read every quantity before writing any: each set() announces the basket,
     // and reflect() then redraws the rows from it — so rows not yet written
     // would be zeroed before their turn.

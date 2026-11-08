@@ -112,6 +112,14 @@
       teachWhat.focus();
       return;
     }
+    // extra people ride along on a main registration; on their own they are
+    // just free places nobody chose
+    var extra=rows.filter(function(r){ return /-household$/.test(r.dataset.pid); })
+                  .reduce(function(n,r){ return n+qtyOf(r); },0);
+    if(extra && regTotal()===extra){
+      window.wfsToast && window.wfsToast('Please choose a registration for your group first, then add the extra people.');
+      return;
+    }
     // Read every quantity before writing any: each set() announces the basket,
     // and reflect() then redraws the rows from it — so rows not yet written
     // would be zeroed before their turn, and only the first choice would stick.

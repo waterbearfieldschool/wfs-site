@@ -4,22 +4,23 @@
 // `ticketPrice` in workshops.js.
 module.exports = [
   { id: "standard",  label: "Standard",          price: 20,
-    blurb: "One registration covers your household for the day. Add everyone coming below." },
+    blurb: "Covers your whole group for the day." },
   { id: "supporter", label: "Supporter",         price: 40,
-    blurb: "Covers your household and quietly pays for another family's spot." },
-  // Headcount without a second charge: one paid (or teach) registration covers
-  // a household, and each extra person is a $0 line so the day's capacity,
-  // which register() counts as the sum of all registration lines, stays honest.
-  { id: "household", label: "Each additional person", price: 0,
-    blurb: "Coming together under one registration? Add one for each extra person, adult or child, so we know how many to expect. No extra cost." },
+    blurb: "Covers your group and quietly pays for another family's spot." },
   // No-cost, but not nothing: instead of paying, you offer to lead a session on
   // something you know. The day page asks what, and the answer rides along on
   // the registration so we can follow it up.
   { id: "teach",     label: "Teach a Future Session", price: 0, teach: true,
     blurb: "Share some skill or idea with us sometime soon." },
-  // Shown only on sessions with `freeOnly: true` in their front matter — a plain
-  // no-cost registration with nothing attached, for days we are not asking
-  // anything for.
-  { id: "free", label: "Free", price: 0, freeOnly: true,
-    blurb: "No cost, nothing owed \u2014 just tell us you're coming." },
+  // A plain no-cost registration with nothing attached. Listed below teach, so
+  // it is there for anyone who needs it without being the default.
+  // Sessions with `freeOnly: true` show only the $0 types.
+  { id: "free", label: "Free", price: 0,
+    blurb: "Can't swing it right now? Come anyway. No cost, nothing owed." },
+  // Headcount without a second charge: one main registration covers a group,
+  // and each extra person is a $0 line so the day's capacity, which register()
+  // counts as the sum of all registration lines, stays honest. Listed last, and
+  // the day panels refuse it without a main registration beside it.
+  { id: "household", label: "Each additional person", price: 0,
+    blurb: "Kids or adults coming along with you. Add one for each, so we know how many to expect. No extra cost." },
 ];
