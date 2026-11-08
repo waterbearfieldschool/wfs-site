@@ -304,7 +304,7 @@
       // the chosen days' focus, spelled out (the squares are too small on a phone)
       var on=ds.filter(function(d){ return checkOf(d).checked; });
       if(on.length) html+='<ul class="tclist">'+on.map(function(d){
-        return '<li><b>'+esc(nameOf(d))+'</b>'+(d.dataset.focus?' · '+esc(d.dataset.focus):'')+'</li>';
+        return '<li><b>'+esc(nameOf(d))+'</b> · '+esc(d.dataset.time||'')+(d.dataset.focus?' · '+esc(d.dataset.focus):'')+'</li>';
       }).join('')+'</ul>';
       html+='</div>';
     });

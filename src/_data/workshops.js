@@ -126,6 +126,38 @@ module.exports = [
     ]
   },
   {
+    slug: "transition",
+    // Second winter program (Nov 2026): adults, evenings and Saturday mornings,
+    // one focus per month. Same machinery as winterfarm.
+    series: {
+      path: "/transition-engineering/",
+      when: "Mon & Fri 6–8 PM · Sat 10 AM–12 PM",
+      // `when` already says the times (they differ by day), so pages don't
+      // append the first session's time to it
+      whenHasTime: true,
+      unit: "session",
+      calendar: true,
+      // PLACEHOLDERS, copied from Winter Farm Days until Don sets them
+      monthCap: { standard: 100, supporter: 200 },
+      monthCapFor: { "2026-11": { standard: 50, supporter: 100 } },
+      bookAheadHours: 24,
+    },
+    cartShort: "Transition Engineering",
+    title: "Transition Engineering",
+    short: "Transition Eng.",
+    color: "#3f6b2f",
+    img: "/v6img/ws-mesh.jpg",
+    blurb: "Resilient technologies for living off grid in a decentralized way: food, water, energy, communications, heating and cooling. November's focus: mesh radio.",
+    about: [
+      "How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? Each month takes one of these and builds it for real.",
+      "For the rest of November the focus is mesh radio: learning how to use and build inexpensive, unlicensed radio technologies that let us communicate securely when the grid is down."
+    ],
+    forWhom: "Adults and teens 14+.",
+    bring: "A laptop if you have one, and a phone. Radios and parts are provided.",
+    location: "Hannan Healthy Foods Farm, Lincoln, MA",
+    locationNote: "Exact address sent when you register.",
+  },
+  {
     slug: "water",
     cartShort: "Water",
     title: "Working with Water",

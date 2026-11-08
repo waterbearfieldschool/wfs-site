@@ -483,7 +483,7 @@ eleventyExcludeFromCollections: true
         <img src="{{ s.img }}"{% if s.imgPos %} style="object-position:{{ s.imgPos }}"{% endif %} alt="">
         <div class="dc2-main">
           {%- set href = s.series.path if s.series else s.path %}
-          <a class="dc2-date" href="{{ href }}">{% if s.proposed %}Date TBA{% elif s.series %}{{ s.series.when }} · {{ s.time }}{% else %}{{ s.day }} · {{ s.time }}{% endif %}</a>
+          <a class="dc2-date" href="{{ href }}">{% if s.proposed %}Date TBA{% elif s.series %}{{ s.series.when }}{% if not s.series.whenHasTime %} · {{ s.time }}{% endif %}{% else %}{{ s.day }} · {{ s.time }}{% endif %}</a>
           <h3><a href="{{ href }}">{{ s.title }}</a></h3>
           <div class="dc2-meta">{{ s.place }}</div>
           {%- if s.series and s.series.calendar %}
@@ -514,7 +514,7 @@ eleventyExcludeFromCollections: true
                   <div><dt>Where</dt><dd>{{ s.location }}<br><span style="color:var(--muted)">{{ s.locationNote }}</span></dd></div>
                   <div><dt>Who</dt><dd>{{ s.forWhom }}</dd></div>
                   <div><dt>Bring</dt><dd>{{ s.bring }}</dd></div>
-                  <div><dt>When</dt><dd>{% if s.proposed %}Date to be announced{% if s.time %} &middot; likely {{ s.time }}{% endif %}{% elif s.series %}{{ s.series.when }} &middot; {{ s.time }}{% else %}{{ s.day }} &middot; {{ s.time }}{% endif %}</dd></div>
+                  <div><dt>When</dt><dd>{% if s.proposed %}Date to be announced{% if s.time %} &middot; likely {{ s.time }}{% endif %}{% elif s.series %}{{ s.series.when }}{% if not s.series.whenHasTime %} &middot; {{ s.time }}{% endif %}{% else %}{{ s.day }} &middot; {{ s.time }}{% endif %}</dd></div>
                 </dl>
               </div>
             </details>
