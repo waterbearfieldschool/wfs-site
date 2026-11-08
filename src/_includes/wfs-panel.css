@@ -97,3 +97,33 @@
   .protobar b{font-weight:800}
   .protobar .protoreset{margin-left:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:6px;font:inherit;font-size:.78rem;font-weight:700;padding:3px 9px;cursor:pointer}
   .protobar .protoreset:hover:not(:disabled){background:rgba(255,255,255,.28)}
+
+  /* Two-step picker. Step 1 rows are radios (one per group, the whole row is
+     the target); step 2 rows are counters that stay greyed until step 1 is made. */
+  .tix-head .tixnote{margin:3px 0 0;font-size:.85rem}
+  .trow.tpick{cursor:pointer;user-select:none}
+  .trow.tpick:hover{background:#f9fbf8}
+  .trow.tpick.on{background:#eef6f0}
+  .trow.tpick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .tdot{flex:none;width:20px;height:20px;border:2px solid var(--line);border-radius:50%;background:#fff;position:relative}
+  .trow.tpick:hover .tdot{border-color:var(--accent)}
+  .trow.tpick.on .tdot{border-color:var(--accent)}
+  .trow.tpick.on .tdot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+  .tpplnote{font-size:.85rem;color:var(--muted);margin:0;padding:10px 18px 4px 36px}
+  .tpplnote .tpplwait{color:#a8551f;font-weight:600}
+  .tpplnote.open .tpplwait{display:none}
+  .trow.tppl.locked{opacity:.4}
+  @media(max-width:520px){
+    .trow.tpick .tdot{order:0}
+    .tpplnote{padding:10px 14px 4px 24px}
+  }
+  /* series: step 3, the dates */
+  .trow.tdate{cursor:pointer}
+  .trow.tdate.on{background:#eef6f0}
+  .trow.tdate .tdcheck{flex:none;width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .trow.tdate .tixcap{flex:none;margin:0;padding:0;font-size:.82rem;color:var(--muted);font-weight:600}
+  .trow.tdate .tixcap.low{color:#a8551f}
+  .trow.tdate .tixcap.full{color:#b23}
+  .trow.tdate.past{opacity:.5;cursor:default}
+  .trow.tdate.soldout{opacity:.5}
+  .trow.tdate a{color:inherit}

@@ -87,31 +87,32 @@ eleventyExcludeFromCollections: true
     </div>
     {%- else %}
     <div class="tix" id="tix" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}">
+      {#- Two steps that behave differently on purpose: step 1 is one choice per
+          group (a radio, no counter), step 2 counts who comes along and stays
+          shut until step 1 is made. Both are basket lines underneath. #}
       <div class="tix-head">
-        <h2>Choose a Registration Type:</h2>
-        <p class="tixnote">One registration per group; please also note how many additional people (kids or adults) you&rsquo;re bringing along. Youth under 14 require a caregiver present.</p>
+        <h2>1. How would you like to register?</h2>
+        <p class="tixnote">One registration per group. Pick one.</p>
         <p class="tixcap" id="tixCap"></p>
       </div>
-
+      <div role="radiogroup" aria-label="Registration type">
       {%- for t in registrationTypes %}
-      {%- if not s.freeOnly or t.price == 0 %}
+      {%- if not t.people and (not s.freeOnly or t.price == 0) %}
       {%- set p = s.ticketPrice if (t.id == "standard" and s.ticketPrice) else t.price %}
-      <div class="trow{% if t.price == 0 %} tfree{% endif %}"
+      <div class="trow tpick{% if t.price == 0 %} tfree{% endif %}"
+           role="radio" aria-checked="false" tabindex="0"
+           data-tier="{{ t.id }}"
            data-def="def-tix-{{ s.key }}-{{ t.id }}"
            data-pid="tix-{{ s.key }}-{{ t.id }}"
            data-unit="{{ p }}"
            data-kind="reg"
            data-line="{{ s.cartName }}"
            data-sub="{{ t.label }}">
+        <span class="tdot" aria-hidden="true"></span>
         <span class="tinfo"><b>{{ t.label }}</b><small>{{ t.blurb }}</small></span>
         <span class="tprice">{% if p > 0 %}${{ p }}{% else %}Free{% endif %}</span>
-        <span class="qctl">
-          <button type="button" class="qbtn" data-step="-1" aria-label="one fewer">&minus;</button>
-          <output class="qnum">0</output>
-          <button type="button" class="qbtn" data-step="1" aria-label="one more">+</button>
-        </span>
+        <output class="qnum" hidden>0</output>
       </div>
-      {%- endif %}
       {%- if t.teach %}
       <div class="teachbox" id="teachBox" hidden>
         <label for="teachWhat">What might you share? A sentence or two is plenty &mdash; we&rsquo;ll follow up by email or have a chat on the day.</label>
@@ -120,10 +121,33 @@ eleventyExcludeFromCollections: true
         <p class="teachmsg" id="teachMsg" hidden>Tell us roughly what you&rsquo;d share and we&rsquo;ll take it from there.</p>
       </div>
       {%- endif %}
+      {%- endif %}
+      {%- endfor %}
+      </div>
+
+      <div class="tsub">2. Who&rsquo;s coming with you?</div>
+      <p class="tpplnote" id="tPplNote">You, plus anyone you&rsquo;re bringing. No extra cost. <span class="tpplwait">Choose a registration above first.</span></p>
+      {%- for t in registrationTypes %}
+      {%- if t.people %}
+      <div class="trow tppl tfree locked"
+           data-tier="{{ t.id }}"
+           data-pid="tix-{{ s.key }}-{{ t.id }}"
+           data-unit="0"
+           data-kind="reg"
+           data-line="{{ s.cartName }}"
+           data-sub="{{ t.label }}">
+        <span class="tinfo"><b>{{ t.label }}</b><small>{{ t.blurb }}</small></span>
+        <span class="qctl">
+          <button type="button" class="qbtn" data-step="-1" aria-label="one fewer {{ t.label | lower }}">&minus;</button>
+          <output class="qnum">0</output>
+          <button type="button" class="qbtn" data-step="1" aria-label="one more {{ t.label | lower }}">+</button>
+        </span>
+      </div>
+      {%- endif %}
       {%- endfor %}
 
       {%- if s.materials %}
-      <div class="tsub">Take-home kit (optional):</div>
+      <div class="tsub">3. Take-home kit (optional)</div>
       <div class="trow tkit"
            data-def="def-kit-{{ s.key }}"
            data-pid="kit-{{ s.key }}"

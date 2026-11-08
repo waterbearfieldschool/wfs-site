@@ -79,43 +79,75 @@ eleventyExcludeFromCollections: true
       {% for p in w.about %}<p>{{ p }}</p>{% endfor %}
     </div>
 
-    <p class="serieslead">Choose the {{ w.series.unit }}s you&rsquo;d like to come to &mdash; as many as you like:</p>
-
-    {%- for s in ws %}
-    <div class="tix" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}">
+    {#- One choice for the whole series, then the dates. Steps 1 and 2 are
+        shared; each date keeps hidden carrier rows (one per type) so the
+        basket still gets one line per date and type, priced per date. #}
+    {%- set first = ws[0] %}
+    <div class="tix" id="seriesChoose">
       <div class="tix-head">
-        <h2><a href="{{ s.path }}">{{ s.day }}</a> <small>{{ s.time }}</small></h2>
-        <p class="tixnote">One registration per group; please also note how many additional people (kids or adults) you&rsquo;re bringing along. Youth under 14 require a caregiver present.</p>
-        <p class="tixcap"></p>
+        <h2>1. How would you like to register?</h2>
+        <p class="tixnote">One registration per group, for every {{ w.series.unit }} you choose below. Pick one.</p>
       </div>
+      <div role="radiogroup" aria-label="Registration type">
       {%- for t in registrationTypes %}
-      {%- if not s.freeOnly or t.price == 0 %}
-      {%- set p = s.ticketPrice if (t.id == "standard" and s.ticketPrice) else t.price %}
-      <div class="trow{% if t.price == 0 %} tfree{% endif %}"
-           data-def="def-tix-{{ s.key }}-{{ t.id }}"
-           data-pid="tix-{{ s.key }}-{{ t.id }}"
-           data-unit="{{ p }}"
-           data-kind="reg"
-           data-line="{{ s.cartName }}"
-           data-sub="{{ t.label }}">
+      {%- if not t.people and (not first.freeOnly or t.price == 0) %}
+      {%- set p = first.ticketPrice if (t.id == "standard" and first.ticketPrice) else t.price %}
+      <div class="trow tpick{% if t.price == 0 %} tfree{% endif %}"
+           role="radio" aria-checked="false" tabindex="0"
+           data-tier="{{ t.id }}" data-sub="{{ t.label }}">
+        <span class="tdot" aria-hidden="true"></span>
         <span class="tinfo"><b>{{ t.label }}</b><small>{{ t.blurb }}</small></span>
-        <span class="tprice">{% if p > 0 %}${{ p }}{% else %}Free{% endif %}</span>
+        <span class="tprice">{% if p > 0 %}${{ p }}<small>per {{ w.series.unit }}</small>{% else %}Free{% endif %}</span>
+      </div>
+      {%- if t.teach %}
+      <div class="teachbox" id="teachBox" hidden>
+        <label for="teachWhat">What might you share? A sentence or two is plenty &mdash; we&rsquo;ll follow up by email or have a chat on the day.</label>
+        <textarea id="teachWhat" rows="3" maxlength="600"
+                  placeholder="e.g. sourdough from a starter, basic bike repair, mushroom identification&hellip;"></textarea>
+        <p class="teachmsg" id="teachMsg" hidden>Tell us roughly what you&rsquo;d share and we&rsquo;ll take it from there.</p>
+      </div>
+      {%- endif %}
+      {%- endif %}
+      {%- endfor %}
+      </div>
+
+      <div class="tsub">2. Who&rsquo;s coming with you?</div>
+      <p class="tpplnote" id="tPplNote">You, plus anyone you&rsquo;re bringing. No extra cost. <span class="tpplwait">Choose a registration above first.</span></p>
+      {%- for t in registrationTypes %}
+      {%- if t.people %}
+      <div class="trow tppl tfree locked" data-tier="{{ t.id }}">
+        <span class="tinfo"><b>{{ t.label }}</b><small>{{ t.blurb }}</small></span>
         <span class="qctl">
-          <button type="button" class="qbtn" data-step="-1" aria-label="one fewer">&minus;</button>
+          <button type="button" class="qbtn" data-step="-1" aria-label="one fewer {{ t.label | lower }}">&minus;</button>
           <output class="qnum">0</output>
-          <button type="button" class="qbtn" data-step="1" aria-label="one more">+</button>
+          <button type="button" class="qbtn" data-step="1" aria-label="one more {{ t.label | lower }}">+</button>
         </span>
       </div>
       {%- endif %}
       {%- endfor %}
-    </div>
-    {%- endfor %}
 
-    <div class="teachbox" id="teachBox" hidden>
-      <label for="teachWhat">You chose &ldquo;Teach a Future Session&rdquo;. What might you share? A sentence or two is plenty &mdash; we&rsquo;ll follow up by email or have a chat on the day.</label>
-      <textarea id="teachWhat" rows="3" maxlength="600"
-                placeholder="e.g. sourdough from a starter, basic bike repair, mushroom identification&hellip;"></textarea>
-      <p class="teachmsg" id="teachMsg" hidden>Tell us roughly what you&rsquo;d share and we&rsquo;ll take it from there.</p>
+      <div class="tsub">3. Which {{ w.series.unit }}s?</div>
+      <p class="tpplnote">As many as you like.</p>
+      {%- for s in ws %}
+      <label class="trow tdate" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}">
+        <input type="checkbox" class="tdcheck">
+        <span class="tinfo"><b>{{ s.day }}</b><small>{{ s.time }} &middot; <a href="{{ s.path }}">details</a></small></span>
+        <span class="tixcap"></span>
+        {%- for t in registrationTypes %}
+        {%- if t.people or not s.freeOnly or t.price == 0 %}
+        {%- set p = s.ticketPrice if (t.id == "standard" and s.ticketPrice) else t.price %}
+        <span class="tcarrier" hidden
+              data-tier="{{ t.id }}"
+              data-def="def-tix-{{ s.key }}-{{ t.id }}"
+              data-pid="tix-{{ s.key }}-{{ t.id }}"
+              data-unit="{{ p }}"
+              data-kind="reg"
+              data-line="{{ s.cartName }}"
+              data-sub="{{ t.label }}"></span>
+        {%- endif %}
+        {%- endfor %}
+      </label>
+      {%- endfor %}
     </div>
 
     <div class="tixbar">

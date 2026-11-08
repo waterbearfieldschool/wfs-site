@@ -1,5 +1,6 @@
 // Registration types. Order matters — the first is listed first, so the paid
 // option leads and the free one is a deliberate choice rather than the default.
+// A group picks exactly one of the step-1 types; `people` types are step 2.
 // `price` is a fallback; a session can override its standard price with
 // `ticketPrice` in workshops.js.
 module.exports = [
@@ -17,10 +18,13 @@ module.exports = [
   // Sessions with `freeOnly: true` show only the $0 types.
   { id: "free", label: "Free", price: 0,
     blurb: "Can't swing it right now? Come anyway. No cost, nothing owed." },
-  // Headcount without a second charge: one main registration covers a group,
-  // and each extra person is a $0 line so the day's capacity, which register()
-  // counts as the sum of all registration lines, stays honest. Listed last, and
-  // the day panels refuse it without a main registration beside it.
-  { id: "household", label: "Each additional person", price: 0,
-    blurb: "Kids or adults coming along with you. Add one for each, so we know how many to expect. No extra cost." },
+  // Step 2, "who's coming with you": counted, not chosen. Each extra person is
+  // a $0 line so the day's capacity, which register() counts as the sum of all
+  // registration lines, stays honest. Kids and adults are kept apart so the day
+  // knows who to expect. The panels only open these once a step-1 type is
+  // picked, so they never stand alone.
+  { id: "kids",   label: "Kids",   price: 0, people: true,
+    blurb: "Under 14 need a caregiver present." },
+  { id: "adults", label: "Adults", price: 0, people: true,
+    blurb: "Other grown-ups coming along." },
 ];

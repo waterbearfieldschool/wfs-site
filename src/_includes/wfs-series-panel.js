@@ -1,46 +1,44 @@
 /* The series sign-up page: the same job as wfs-day-panel.js, but for several
-   dates at once. Each .tix[data-date] is one date's panel with its own
-   capacity; one tixbar adds everything chosen to the basket in one go. */
+   dates at once. Steps 1 (one registration type, a radio) and 2 (kids and
+   adults coming along) are chosen once in #seriesChoose and apply to every
+   date ticked in step 3. Each date carries hidden per-type rows (.tcarrier)
+   with its own ids and prices, so the basket still gets one line per date and
+   type and each date is checked against its own capacity. */
 (function(){
-  var panels=[].slice.call(document.querySelectorAll('.tix[data-date]'));
+  var box=document.getElementById('seriesChoose');
+  if(!box) return;
   var UNIT=window.WFS_SERIES_UNIT||'day';   // e.g. "Friday", set by series.njk
-  if(!panels.length) return;
+  var picks=[].slice.call(box.querySelectorAll('.tpick'));
+  var people=[].slice.call(box.querySelectorAll('.tppl'));
+  var dates=[].slice.call(box.querySelectorAll('.tdate'));
+  var pplNote=document.getElementById('tPplNote');
   var sumEl=document.getElementById('tixSum'), goBtn=document.getElementById('tixGo');
   var teachBox=document.getElementById('teachBox');
   var teachWhat=document.getElementById('teachWhat');
   var teachMsg=document.getElementById('teachMsg');
 
-  function rowsOf(p){ return [].slice.call(p.querySelectorAll('.trow')); }
-  function qtyOf(r){ return parseInt(r.querySelector('.qnum').textContent,10)||0; }
-  function setQty(r,n){
-    n=Math.max(0,Math.min(30,n));
-    r.querySelector('.qnum').textContent=n;
-    r.classList.toggle('on', n>0);
-    r.querySelector('.qbtn[data-step="-1"]').disabled=(n===0);
-  }
-  function regTotal(p){ return rowsOf(p).reduce(function(n,r){ return n+qtyOf(r); },0); }
-  function teachRows(){ return [].slice.call(document.querySelectorAll('.tix .trow[data-pid$="-teach"]')); }
+  var tier=null;                       // the step-1 choice, e.g. "standard"
+  var count={kids:0, adults:0};        // step 2
+  function party(){ return 1+count.kids+count.adults; }
+  function checkOf(d){ return d.querySelector('.tdcheck'); }
+  function ticked(){ return dates.filter(function(d){ return checkOf(d).checked; }); }
+  function carrier(d, t){ return d.querySelector('.tcarrier[data-tier="'+t+'"]'); }
+  function carriers(d){ return [].slice.call(d.querySelectorAll('.tcarrier')); }
 
   // A date that has passed keeps its heading but can't be chosen.
-  panels.forEach(function(p){
-    if(window.wfsIsPast && window.wfsIsPast(p.dataset.date)){
-      p.classList.add('past');
-      rowsOf(p).forEach(function(r){ r.remove(); });
-      p.querySelector('.tixcap').textContent='This '+UNIT+' has passed.';
+  dates.forEach(function(d){
+    if(window.wfsIsPast && window.wfsIsPast(d.dataset.date)){
+      d.classList.add('past');
+      checkOf(d).disabled=true;
+      d.querySelector('.tixcap').textContent='This '+UNIT+' has passed.';
     }
   });
-  panels=panels.filter(function(p){ return !p.classList.contains('past'); });
+  dates=dates.filter(function(d){ return !d.classList.contains('past'); });
 
-  function syncTeach(){
-    if(!teachBox) return;
-    var want=teachRows().some(function(r){ return qtyOf(r)>0; });
-    teachBox.hidden=!want;
-    if(!want && teachMsg) teachMsg.hidden=true;
-  }
   if(teachWhat){
     // pre-fill from whatever was offered for any of these dates before
-    panels.some(function(p){
-      var t=window.wfsGetTeach && window.wfsGetTeach(p.dataset.key);
+    dates.some(function(d){
+      var t=window.wfsGetTeach && window.wfsGetTeach(d.dataset.key);
       if(t){ teachWhat.value=t; return true; }
     });
     teachWhat.addEventListener('input', function(){
@@ -48,92 +46,150 @@
     });
   }
 
-  function summarise(){
-    var regs=0, days=0, money=0;
-    panels.forEach(function(p){
-      var n=0;
-      rowsOf(p).forEach(function(r){
-        var q=qtyOf(r); n+=q; money+=q*(parseInt(r.dataset.unit,10)||0);
-      });
-      regs+=n; if(n) days++;
+  function draw(){
+    picks.forEach(function(r){
+      var on=(r.dataset.tier===tier);
+      r.classList.toggle('on', on);
+      r.setAttribute('aria-checked', on?'true':'false');
     });
-    sumEl.innerHTML = regs
-      ? '<b>'+regs+(regs===1?' registration':' registrations')+' · '+days+(days===1?' '+UNIT:' '+UNIT+'s')+' · '+(money>0?'$'+money:'Free')+'</b><small>Added to your registrations</small>'
-      : '<b>Nothing selected</b><small>Choose a registration above</small>';
-    goBtn.disabled=!regs;
+    if(!tier) count={kids:0, adults:0};
+    people.forEach(function(r){
+      var n=count[r.dataset.tier]||0;
+      r.querySelector('.qnum').textContent=n;
+      r.classList.toggle('on', n>0);
+      r.classList.toggle('locked', !tier);
+      r.querySelector('.qbtn[data-step="-1"]').disabled=(!tier || n===0);
+      r.querySelector('.qbtn[data-step="1"]').disabled=!tier;
+    });
+    if(pplNote) pplNote.classList.toggle('open', !!tier);
+    if(teachBox){
+      teachBox.hidden=(tier!=='teach');
+      if(tier!=='teach' && teachMsg) teachMsg.hidden=true;
+    }
+    dates.forEach(function(d){ d.classList.toggle('on', checkOf(d).checked); });
+    summarise();
+  }
+
+  function plural(n, one, many){ return n+' '+(n===1?one:many); }
+
+  function summarise(){
+    var ds=ticked(), money=0;
+    if(tier) ds.forEach(function(d){
+      var c=carrier(d, tier); money+=c ? (parseInt(c.dataset.unit,10)||0) : 0;
+    });
+    var ready=!!tier && ds.length>0;
+    if(ready){
+      var extra=[];
+      if(count.kids)   extra.push(plural(count.kids, 'kid', 'kids'));
+      if(count.adults) extra.push(plural(count.adults, 'adult', 'adults'));
+      var sub=box.querySelector('.tpick[data-tier="'+tier+'"]').dataset.sub;
+      sumEl.innerHTML='<b>'+sub+' · '+(extra.length?'you + '+extra.join(', '):'just you')+' · '
+        +plural(ds.length, UNIT, UNIT+'s')+' · '+(money>0?'$'+money:'Free')+'</b><small>Added to your registrations</small>';
+    } else {
+      sumEl.innerHTML='<b>Nothing selected</b><small>'
+        +(tier ? 'Choose the '+UNIT+'s you’d like to come to' : 'Choose a registration above')+'</small>';
+    }
+    goBtn.disabled=!ready;
   }
 
   // capacity is per session (data-key); register() re-checks it atomically, this is a hint
   function showCapacity(){
-    panels.forEach(function(p){
-      var left=window.wfsRemaining(p.dataset.key), cap=p.querySelector('.tixcap');
+    dates.forEach(function(d){
+      var left=window.wfsRemaining(d.dataset.key), cap=d.querySelector('.tixcap');
       if(left===null){ cap.textContent=''; cap.className='tixcap'; return; }
-      if(left<=0){ cap.textContent='This '+UNIT+' is full.'; cap.className='tixcap full'; }
-      else if(left<=3){ cap.textContent='Only '+left+(left===1?' spot':' spots')+' available.'; cap.className='tixcap low'; }
-      else { cap.textContent=left+(left===1?' spot':' spots')+' available.'; cap.className='tixcap'; }
-      rowsOf(p).forEach(function(r){
-        r.classList.toggle('soldout', left<=0);
-        r.querySelector('.qbtn[data-step="1"]').disabled=(left<=0);
-      });
+      if(left<=0){ cap.textContent='Full'; cap.className='tixcap full'; }
+      else if(left<=3){ cap.textContent='Only '+left+' left'; cap.className='tixcap low'; }
+      else { cap.textContent=left+' spots'; cap.className='tixcap'; }
+      var full=left<=0 && !checkOf(d).checked;
+      d.classList.toggle('soldout', full);
+      checkOf(d).disabled=full;
     });
   }
   document.addEventListener('wfs.counts', function(){ showCapacity(); summarise(); });
 
-  panels.forEach(function(p){
-    p.addEventListener('click', function(e){
-      var b=e.target.closest('.qbtn'); if(!b) return;
-      var r=b.closest('.trow'), step=parseInt(b.dataset.step,10);
-      if(step>0){
-        var left=window.wfsRemaining(p.dataset.key);
-        if(left!==null && regTotal(p)+1>left){
-          window.wfsToast && window.wfsToast(left<=0 ? 'This '+UNIT+' is full.' : 'Only '+left+' left for this '+UNIT+'.');
-          return;
-        }
+  // would a group of n fit on every date in ds? names the first that wouldn't
+  function fits(ds, n){
+    for(var i=0;i<ds.length;i++){
+      var left=window.wfsRemaining(ds[i].dataset.key);
+      if(left!==null && n>left){
+        window.wfsToast && window.wfsToast(left<=0
+          ? ds[i].querySelector('b').textContent+' is full.'
+          : 'Only '+left+' left on '+ds[i].querySelector('b').textContent+'.');
+        return false;
       }
-      setQty(r, qtyOf(r)+step);
-      syncTeach();
-      summarise();
+    }
+    return true;
+  }
+
+  function choose(r){
+    tier = (tier===r.dataset.tier) ? null : r.dataset.tier;
+    if(tier) ticked().forEach(function(d){
+      // a date can lack a type (free-only days have no paid ones)
+      if(!carrier(d, tier)){ checkOf(d).checked=false; }
     });
+    draw();
+  }
+
+  box.addEventListener('click', function(e){
+    var pick=e.target.closest('.tpick');
+    if(pick){ choose(pick); return; }
+    var b=e.target.closest('.qbtn'); if(!b) return;
+    var r=b.closest('.trow');
+    if(!tier) return;
+    var step=parseInt(b.dataset.step,10), t=r.dataset.tier;
+    if(step>0 && !fits(ticked(), party()+1)) return;
+    count[t]=Math.max(0, Math.min(9, (count[t]||0)+step));
+    draw();
+  });
+  box.addEventListener('keydown', function(e){
+    var pick=e.target.closest('.tpick');
+    if(pick && (e.key===' ' || e.key==='Enter')){ e.preventDefault(); choose(pick); }
+  });
+  box.addEventListener('change', function(e){
+    var cb=e.target.closest('.tdcheck'); if(!cb) return;
+    var d=cb.closest('.tdate');
+    if(cb.checked){
+      if(tier && !carrier(d, tier)){
+        cb.checked=false;
+        window.wfsToast && window.wfsToast('That registration type isn’t offered on '+d.querySelector('b').textContent+'.');
+      } else if(!fits([d], party())){
+        cb.checked=false;
+      }
+    }
+    draw();
   });
 
   goBtn.onclick=function(){
-    var teaching=teachRows().filter(function(r){ return qtyOf(r)>0; });
-    if(teaching.length && teachWhat && !teachWhat.value.trim()){
+    if(tier==='teach' && teachWhat && !teachWhat.value.trim()){
       if(teachMsg) teachMsg.hidden=false;
       teachWhat.focus();
       return;
     }
-    // extra people ride along on a main registration, one date at a time
-    var alone=panels.filter(function(p){
-      var extra=0, main=0;
-      rowsOf(p).forEach(function(r){
-        if(r.dataset.kind==='kit') return;
-        if(/-household$/.test(r.dataset.pid)) extra+=qtyOf(r); else main+=qtyOf(r);
+    // Work out every quantity before writing any: each set() announces the
+    // basket, and reflect() then redraws from it — so lines not yet written
+    // would be read back as zero before their turn.
+    var plan=dates.map(function(d){
+      var on=checkOf(d).checked;
+      return carriers(d).map(function(c){
+        if(!on) return 0;
+        if(c.dataset.tier===tier) return 1;
+        return count[c.dataset.tier]||0;   // kids / adults; other types 0
       });
-      return extra && !main;
     });
-    if(alone.length){
-      window.wfsToast && window.wfsToast('Please choose a registration for your group on each '+UNIT+' first, then add the extra people.');
-      return;
-    }
-    // Read every quantity before writing any: each set() announces the basket,
-    // and reflect() then redraws the rows from it — so rows not yet written
-    // would be zeroed before their turn.
-    var plan=panels.map(function(p){ return rowsOf(p).map(qtyOf); });
-    panels.forEach(function(p, pi){
-      var date=p.dataset.date, key=p.dataset.key;
-      rowsOf(p).forEach(function(r, ri){
-        if(/-teach$/.test(r.dataset.pid) && plan[pi][ri]>0 && teachWhat && window.wfsSetTeach){
-          window.wfsSetTeach(key, teachWhat.value);
-        }
-        window.wfsBasket.set(r.dataset.pid, plan[pi][ri], {
-          kind:  r.dataset.kind,
+    dates.forEach(function(d, di){
+      var key=d.dataset.key;
+      if(tier==='teach' && checkOf(d).checked && teachWhat && window.wfsSetTeach){
+        window.wfsSetTeach(key, teachWhat.value);
+      }
+      carriers(d).forEach(function(c, ci){
+        window.wfsBasket.set(c.dataset.pid, plan[di][ci], {
+          kind:  c.dataset.kind,
           key:   key,
-          date:  date,
-          price: parseInt(r.dataset.unit,10)||0,
-          name:  r.dataset.line,
-          sub:   r.dataset.sub,
-          label: p.dataset.label,
+          date:  d.dataset.date,
+          price: parseInt(c.dataset.unit,10)||0,
+          name:  c.dataset.line,
+          sub:   c.dataset.sub,
+          label: d.dataset.label,
           href:  location.pathname
         });
       });
@@ -141,18 +197,25 @@
     window.wfsOpenBasket();
   };
 
-  // reflect what the basket already holds for these dates
+  // reflect what the basket already holds for these dates: the first date found
+  // with a registration sets steps 1 and 2, and every such date is ticked
   function reflect(){
-    var b=window.wfsBasket.read();
-    panels.forEach(function(p){
-      rowsOf(p).forEach(function(r){ setQty(r, (b[r.dataset.pid]||{}).qty||0); });
+    var b=window.wfsBasket.read(), seen=false;
+    dates.forEach(function(d){
+      var main=null, n={kids:0, adults:0};
+      carriers(d).forEach(function(c){
+        var q=(b[c.dataset.pid]||{}).qty||0;
+        if(!q) return;
+        if(c.dataset.tier in n) n[c.dataset.tier]=q; else main=c.dataset.tier;
+      });
+      checkOf(d).checked=!!main;
+      if(main && !seen){ seen=true; tier=main; count=n; }
     });
-    syncTeach();
-    summarise();
+    showCapacity();
+    draw();
   }
   document.addEventListener('wfs.basket', reflect);
 
-  panels.forEach(function(p){ rowsOf(p).forEach(function(r){ setQty(r,0); }); });
   showCapacity();
   reflect();
 })();

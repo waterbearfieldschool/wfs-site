@@ -216,7 +216,7 @@
     });
 
     // per session: headcount, what the registrations cost, which tier was picked
-    var byKey={}, amount={}, tier={}, dateOf={};
+    var byKey={}, amount={}, tier={}, dateOf={}, kids={}, adults={};
     lines().filter(function(l){ return l.kind==='reg'; })
            .forEach(function(l){
              var k=keyOf(l);
@@ -224,8 +224,11 @@
              dateOf[k]=(SESSIONS[k] && SESSIONS[k].date) || l.date;
              byKey[k]=(byKey[k]||0)+l.qty;
              amount[k]=(amount[k]||0)+l.qty*(l.price||0);
-             // if several tiers are mixed for one session, record the paid one
              var tr=tierOf(l.id);
+             // the people coming along are counted, not a tier of their own
+             if(tr==='kids'){ kids[k]=(kids[k]||0)+l.qty; return; }
+             if(tr==='adults'){ adults[k]=(adults[k]||0)+l.qty; return; }
+             // if several tiers are mixed for one session, record the paid one
              if(tr && (!tier[k] || l.price>0)) tier[k]=tr;
            });
 
@@ -249,6 +252,8 @@
             kit_amount:  kitAmount[k] || 0,
             order_token: orderToken || null,
             updates:     !!wantsUpdates,
+            kids:        kids[k] || 0,
+            adults:      adults[k] || 0,
             teach:       window.wfsGetTeach(k) || null,
             learn_next:  window.wfsGetLearn() || null
           }
