@@ -93,7 +93,7 @@ module.exports = [
     // covered by one month line instead (see monthCap and wfs-series-panel.js).
     series: {
       path: "/winter-farm-days/",
-      when: "Mon · Tue · Thu · Fri",
+      when: "Mon · Tue · Fri",
       unit: "day",
       calendar: true,
       // per group, per calendar month, by registration type; types not listed
