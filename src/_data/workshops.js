@@ -131,11 +131,12 @@ module.exports = [
     ]
   },
   {
-    slug: "transition",
-    // Second winter program (Nov 2026): adults, evenings and Saturday mornings,
+    slug: "resilience",
+    // Second winter program (Nov 2026; called Transition Engineering for its
+    // first hour live): adults, evenings and Saturday mornings,
     // one focus per month. Same machinery as winterfarm.
     series: {
-      path: "/transition-engineering/",
+      path: "/resilience-engineering/",
       when: "Mon & Fri 6–8 PM · Sat 10 AM–12 PM",
       // `when` already says the times (they differ by day), so pages don't
       // append the first session's time to it
@@ -148,12 +149,12 @@ module.exports = [
       bookAheadHours: 24,
     },
     // the month's focus is in the title while there is one focus a month
-    cartShort: "TE: Mesh Radio",
-    title: "Transition Engineering: Mesh Radio",
-    short: "Transition Eng.",
+    cartShort: "RE: Mesh Radio",
+    title: "Resilience Engineering: Mesh Radio",
+    short: "Resilience Eng.",
     color: "#3f6b2f",
     img: "/v6img/ws-mesh.jpg",
-    blurb: "Transition engineering: resilient, decentralized approaches to food, water, energy, communications, heating and cooling.",
+    blurb: "Resilience engineering: practical, decentralized approaches to food, water, energy, communications, heating and cooling.",
     // shown on the homepage card under the blurb
     cardFocus: {
       label: "November focus: Mesh Radio.",
@@ -161,7 +162,7 @@ module.exports = [
     },
     // HTML (links, emphasis): rendered unescaped
     about: [
-      "<b>Transition Engineering:</b> How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? Every month, we learn to build and repair working, decentralized systems in each of these areas.",
+      "<b>Resilience Engineering:</b> How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? Every month, we learn to build and repair working, decentralized systems in each of these areas.",
       "November's focus is on <a href=\"https://www.youtube.com/watch?v=AsKzbXKYMOk\"><b>mesh radio</b></a>: small, inexpensive radio devices (around $30) that are able to send and relay messages <em>without</em> relying on cellular towers or the internet. These devices connect to your smartphone via Bluetooth, then use LoRa (Long Range) radio technology to communicate with other mesh nodes up to several miles away, even if the cellular network or power grid is down.",
       "In our meetings, we'll be learning to use pre-built mesh radio devices, how to build our own, and how to deploy mesh radio repeaters to extend the network."
     ],
