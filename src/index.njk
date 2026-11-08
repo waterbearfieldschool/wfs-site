@@ -492,7 +492,7 @@ eleventyExcludeFromCollections: true
               by the script at the foot of the page. The focus shown is the
               first date's, until the script finds the first one still ahead. -#}
           {%- set run = sessions | forWorkshop(s.slug) %}
-          {%- if run[0].focus %}<div class="dc2-focus" data-focus>Next up: <b>{{ run[0].focus }}</b></div>{% endif %}
+          {%- if run[0].focus and not s.cardFocus %}<div class="dc2-focus" data-focus>Next up: <b>{{ run[0].focus }}</b></div>{% endif %}
           <p class="dc2-blurb">{{ s.cardBlurb }}</p>
           {%- if s.cardFocus %}<p class="dc2-blurb dc2-cardfocus"><b>{{ s.cardFocus.label }}</b> {{ s.cardFocus.text }}</p>{% endif %}
           <div class="dc2-chips">

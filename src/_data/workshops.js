@@ -110,7 +110,12 @@ module.exports = [
     color: "#8a6d1f",
     img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
     imgPos: "72% 50%",
-    blurb: "Mornings on the farm for kids and their grown-ups. Each day has its own focus: planting, cold frames, rain barrels, solar, mapping, zines. Come for a day, a few, or the whole month.",
+    blurb: "Mornings on the farm for kids and their grown-ups: planting, cold frames, rain barrels, solar, mapping, zines. Come for a day, a few, or the whole month.",
+    // shown on the homepage card under the blurb
+    cardFocus: {
+      label: "November focus:",
+      text: "Planting winter crops in the hoop house, and going for short plant identification walks in the woods."
+    },
     about: [
       "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops, and Winter Farm Days are how we'll look after it: planting, watering, and checking on what's growing, alongside cold frames, rain barrels, solar, mapping the farm, and zines.",
       "Each morning has its own focus, shown on its date below. Come to one, a few, or every day this month. Past a few days, the month price kicks in automatically."
