@@ -97,9 +97,9 @@ module.exports = [
     color: "#8a6d1f",
     img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
     imgPos: "72% 50%",
-    blurb: "Help transplant the winter lettuce, tour the farm, and hear what we'll be building this winter. A good way to see if Winter Farm Days are a fit.",
+    blurb: "Help plant winter crops in the hoop house, check on the lettuce, and do a little watering. A good way to see if Winter Farm Days are a fit.",
     about: [
-      "We've just cleared a hoop house at Hannan Healthy Foods to grow lettuce through the winter, and our lettuce starts are going in now. Come help transplant them, take a tour of the farm, and hear about the projects we'll be taking on.",
+      "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops. Come help us plant, check on the lettuce, do a little watering. And it'll be fun to have you back during the next weeks to check on what you've planted!",
       "It's a chance to get a feel for Winter Farm Days, coming soon: cold frames, rain barrels, solar, mapping the farm, and zines. And if you'd like to watch the lettuce you transplanted grow, come back for Winter Farm Days and become its steward. Sign-ups open soon, by the day or by the month."
     ],
     forWhom: "Ages 6 to adult. Kids should be interested in, and ready to be trained on, small hand tools. An adult caregiver needs to accompany kids under 14.",
