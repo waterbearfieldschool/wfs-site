@@ -87,7 +87,7 @@ eleventyExcludeFromCollections: true
       </div>
     </div>
     {%- else %}
-    <div class="tix" id="tix" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}">
+    <div class="tix" id="tix" data-date="{{ s.date }}" data-time="{{ s.time }}" data-ahead="{{ (s.series.bookAheadHours if s.series else 0) or 0 }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}">
       {#- Two steps that behave differently on purpose: step 1 is one choice per
           group (a radio, no counter), step 2 counts who comes along and stays
           shut until step 1 is made. Both are basket lines underneath. #}

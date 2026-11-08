@@ -182,4 +182,26 @@
 
   rows.forEach(function(r){ setQty(r,0); });
   reflect();
+
+  /* Some days close for booking ahead of time (data-ahead hours before the
+     start in data-time, visitor's clock). register() only refuses past dates,
+     so this is the page's job. */
+  var ahead=+panel.dataset.ahead||0;
+  if(ahead){
+    var p=DATE.split('-'), m=/^(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i.exec(panel.dataset.time||'');
+    var start=new Date(+p[0], +p[1]-1, +p[2], m ? (+m[1]%12)+(/pm/i.test(m[3])?12:0) : 0, m && m[2] ? +m[2] : 0);
+    if(Date.now() > start.getTime()-ahead*3600e3){
+      rows.forEach(function(r){ setQty(r,0); r.classList.add('soldout'); });
+      panel.querySelectorAll('.qbtn').forEach(function(b){ b.disabled=true; });
+      picks.forEach(function(r){ r.removeAttribute('tabindex'); });
+      panel.style.pointerEvents='none';
+      if(capEl){ capEl.textContent='Registration closed: we need '+ahead+' hours’ notice.'; capEl.className='tixcap full'; }
+      goBtn.disabled=true;
+      sumEl.innerHTML='<b>Registration closed</b><small>Booking closes '+ahead+' hours before the start</small>';
+      document.addEventListener('wfs.counts', function(){
+        if(capEl){ capEl.textContent='Registration closed: we need '+ahead+' hours’ notice.'; capEl.className='tixcap full'; }
+        goBtn.disabled=true;
+      });
+    }
+  }
 })();

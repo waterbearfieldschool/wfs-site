@@ -19,6 +19,8 @@
   var UNIT=window.WFS_SERIES_UNIT||'day';   // e.g. "Friday", set by series.njk
   var CFG=window.WFS_SERIES||{};
   var CAP=CFG.cap||{};
+  // the month price for month m ("2026-11") and type t; a month can override
+  function capOf(m, t){ return ((CFG.capFor||{})[m] || CAP)[t] || null; }
   var picks=[].slice.call(box.querySelectorAll('.tpick'));
   var people=[].slice.call(box.querySelectorAll('.tppl'));
   var dates=[].slice.call(box.querySelectorAll('.tdate'));
@@ -44,12 +46,26 @@
   function monthName(m){ return MONTHS[parseInt(m.slice(5,7),10)-1]; }
   function dow(d){ var p=d.dataset.date.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); }
 
-  // A date that has passed keeps its heading but can't be chosen.
+  /* Registration closes aheadHours before a day starts ("10 AM to 12 PM" ->
+     10:00 on its date, visitor's clock). The page enforces it; register()
+     itself only refuses dates already past. */
+  function startOf(d){
+    var p=d.dataset.date.split('-'), m=/^(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i.exec(d.dataset.time||'');
+    var h=m ? (+m[1]%12)+(/pm/i.test(m[3])?12:0) : 0, mi=m && m[2] ? +m[2] : 0;
+    return new Date(+p[0], +p[1]-1, +p[2], h, mi);
+  }
+  function closed(d){
+    return !!CFG.aheadHours && Date.now() > startOf(d).getTime()-CFG.aheadHours*3600e3;
+  }
+
+  // A date that has passed, or closed for booking, keeps its heading but can't be chosen.
   dates.forEach(function(d){
-    if(window.wfsIsPast && window.wfsIsPast(d.dataset.date)){
+    var past=window.wfsIsPast && window.wfsIsPast(d.dataset.date);
+    if(past || closed(d)){
       d.classList.add('past');
+      if(!past) d.classList.add('closed');
       checkOf(d).disabled=true;
-      d.querySelector('.tixcap').textContent='This '+UNIT+' has passed.';
+      d.querySelector('.tixcap').textContent = past ? 'This '+UNIT+' has passed.' : 'Registration closed';
     }
   });
   var allDates=dates;
@@ -78,7 +94,7 @@
       out[m].full+=unitOf(d, tier);
     });
     Object.keys(out).forEach(function(m){
-      var o=out[m], cap=CAP[tier];
+      var o=out[m], cap=capOf(m, tier);
       o.cap = cap ? cap : null;
       o.capped = !!cap && o.full>=cap && !!carrier(o.days[0], 'pass');
       o.pay = o.capped ? cap : o.full;
@@ -256,7 +272,7 @@
       var o=ss[m];
       html+='<div class="tcmonth"><div class="tcmhead"><b>'+monthName(m)+'</b>';
       if(o && o.capped) html+='<span class="tccap on">Month price ✓</span>';
-      else if(CAP[tier]) html+='<span class="tccap">Month price $'+CAP[tier]+'</span>';
+      else if(capOf(m, tier)) html+='<span class="tccap">Month price $'+capOf(m, tier)+'</span>';
       html+='</div>';
       if(open.length){
         // one shortcut per weekday this program meets, then the whole month
@@ -276,7 +292,7 @@
         var past=d.classList.contains('past'), on=checkOf(d).checked;
         var left=d.dataset.left, full=(left!=='' && left!=null && +left<=0 && !on);
         var cls='tcday'+(on?' on':'')+(past?' past':'')+(full?' full':'');
-        var note = past ? 'past' : full ? 'full' : (left!=='' && left!=null && +left<=3) ? left+' left' : '';
+        var note = d.classList.contains('closed') ? 'closed' : past ? 'past' : full ? 'full' : (left!=='' && left!=null && +left<=3) ? left+' left' : '';
         html+='<button type="button" class="'+cls+'"'+(past||full?' disabled':' data-key="'+d.dataset.key+'"')
           +' aria-pressed="'+(on?'true':'false')+'" title="'+esc(nameOf(d)+(d.dataset.focus?' — '+d.dataset.focus:''))+'">'
           +'<span class="tcn">'+n+'</span>'
@@ -326,7 +342,7 @@
     Object.keys(monthsHere).forEach(function(m){
       Object.keys(CAP).forEach(function(t){
         var on=!!(ms[m] && ms[m].capped && t===tier);
-        passes.push({id:passId(m,t), qty:on?1:0, m:m, t:t, price:CAP[t], first:(ms[m]||{days:[monthsHere[m]]}).days[0]});
+        passes.push({id:passId(m,t), qty:on?1:0, m:m, t:t, price:capOf(m,t), first:(ms[m]||{days:[monthsHere[m]]}).days[0]});
       });
     });
     passes.forEach(function(p){

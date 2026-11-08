@@ -135,7 +135,7 @@ eleventyExcludeFromCollections: true
       {%- endif %}
       <div class="tdates" id="tDates">
       {%- for s in ws %}
-      <label class="trow tdate" id="d-{{ s.key }}" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}" data-focus="{{ s.focus or '' }}">
+      <label class="trow tdate" id="d-{{ s.key }}" data-date="{{ s.date }}" data-key="{{ s.key }}" data-title="{{ s.title }}" data-label="{{ s.label }}" data-path="{{ s.path }}" data-focus="{{ s.focus or '' }}" data-time="{{ s.time }}">
         <input type="checkbox" class="tdcheck">
         <span class="tinfo"><b>{{ s.day }}</b><small>{% if s.focus %}{{ s.focus }} &middot; {% endif %}{{ s.time }} &middot; <a href="{{ s.path }}">details</a></small></span>
         <span class="tixcap"></span>
@@ -193,7 +193,7 @@ eleventyExcludeFromCollections: true
   <script>{% include "wfs-basket.js" %}</script>
   <script>{% include "wfs-basket-ui.js" %}</script>
   <script>window.WFS_SERIES_UNIT={{ w.series.unit | dump | safe }};
-  window.WFS_SERIES={slug:{{ w.slug | dump | safe }}, title:{{ w.title | dump | safe }}, cap:{{ (w.series.monthCap or {}) | dump | safe }}, calendar:{{ "true" if w.series.calendar else "false" }}};</script>
+  window.WFS_SERIES={slug:{{ w.slug | dump | safe }}, title:{{ w.title | dump | safe }}, cap:{{ (w.series.monthCap or {}) | dump | safe }}, capFor:{{ (w.series.monthCapFor or {}) | dump | safe }}, aheadHours:{{ w.series.bookAheadHours or 0 }}, calendar:{{ "true" if w.series.calendar else "false" }}};</script>
   <script>{% include "wfs-series-panel.js" %}</script>
 </body>
 </html>

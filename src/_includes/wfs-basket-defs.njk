@@ -37,7 +37,8 @@
   {%- set ym = s.date | truncate(7, true, "") %}
   {%- if seen.indexOf(ym) < 0 %}
   {%- set seen = seen + ym + " " %}
-  {%- for tier, cap in w.series.monthCap %}
+  {%- set caps = (w.series.monthCapFor and w.series.monthCapFor[ym]) or w.series.monthCap %}
+  {%- for tier, cap in caps %}
   <button class="snipcart-add-item" id="def-pass-{{ w.slug }}-{{ ym }}-{{ tier }}"
     data-item-id="pass-{{ w.slug }}-{{ ym }}-{{ tier }}"
     data-item-name="{{ w.title }} · {{ s.month }} · month ({{ tier }})"

@@ -93,12 +93,16 @@ module.exports = [
     // covered by one month line instead (see monthCap and wfs-series-panel.js).
     series: {
       path: "/winter-farm-days/",
-      when: "Mon · Tue · Wed · Fri",
+      when: "Mon · Tue · Thu · Fri",
       unit: "day",
       calendar: true,
       // per group, per calendar month, by registration type; types not listed
-      // here (free, teach) have no cap. PLACEHOLDER figures, Nov 2026.
+      // here (free, teach) have no cap
       monthCap: { standard: 100, supporter: 200 },
+      // a month that starts partway through costs less (Nov 2026 runs 9-20)
+      monthCapFor: { "2026-11": { standard: 50, supporter: 100 } },
+      // registration closes this many hours before a day starts
+      bookAheadHours: 24,
     },
     cartShort: "Winter Farm Day",
     title: "Winter Farm Days",
