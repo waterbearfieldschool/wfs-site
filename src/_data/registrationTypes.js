@@ -17,7 +17,7 @@ module.exports = [
   // it is there for anyone who needs it without being the default.
   // Sessions with `freeOnly: true` show only the $0 types.
   { id: "free", label: "Free", price: 0,
-    blurb: "Can't swing it right now? Come anyway. No cost, nothing owed." },
+    blurb: "If you'd like to try things out first, and maybe chip in later, feel free to choose this option!" },
   // Step 2, "who's coming with you": counted, not chosen. Each extra person is
   // a $0 line so the day's capacity, which register() counts as the sum of all
   // registration lines, stays honest. Kids and adults are kept apart so the day

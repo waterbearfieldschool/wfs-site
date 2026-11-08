@@ -86,6 +86,33 @@ module.exports = [
     ]
   },
   {
+    slug: "winterplanting",
+    // Follows on from farmtryout (Nov 2026): the same morning at the farm,
+    // renamed and shortened to 10-12, four days a week. Its own slug so the
+    // past lettuce days keep their name. Not a series, so each day has its own
+    // page and is booked on its own.
+    cartShort: "Winter Planting & Trail Hike",
+    title: "Winter Planting & Trail Hike",
+    short: "Planting",
+    color: "#8a6d1f",
+    img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
+    imgPos: "72% 50%",
+    blurb: "Help transplant the winter lettuce, tour the farm, and hear what we'll be building this winter. A good way to see if Winter Farm Days are a fit.",
+    about: [
+      "We've just cleared a hoop house at Hannan Healthy Foods to grow lettuce through the winter, and our lettuce starts are going in now. Come help transplant them, take a tour of the farm, and hear about the projects we'll be taking on.",
+      "It's a chance to get a feel for Winter Farm Days, coming soon: cold frames, rain barrels, solar, mapping the farm, and zines. And if you'd like to watch the lettuce you transplanted grow, come back for Winter Farm Days and become its steward. Sign-ups open soon, by the day or by the month."
+    ],
+    forWhom: "Ages 6 to adult. Kids should be interested in, and ready to be trained on, small hand tools. An adult caregiver needs to accompany kids under 14.",
+    bring: "Closed‑toe shoes, warm layers and weather‑appropriate clothing. Tools and materials are provided.",
+    location: "Hannan Healthy Foods Farm, Lincoln, MA",
+    locationNote: "Exact address sent when you register.",
+    emailWho: "Ages 6 to adult. An adult caregiver needs to accompany kids under 14.",
+    emailNote: [
+      "Some of the planned activities will take place near existing growing crops we should avoid damaging. If you think your kiddo currently enjoys stomping and chopping and digging too much for this to be plausible (understandable! stomping and chopping are fun!), let us know — we'll have other activities available!",
+      "When you arrive, we'll ask you to sign a waiver, as well as a consent form around photos (we sometimes like to post photos of folks from field school events when doing outreach — but you have total control over that, and need to 'opt in' for us to use them.)"
+    ]
+  },
+  {
     slug: "water",
     cartShort: "Water",
     title: "Working with Water",
