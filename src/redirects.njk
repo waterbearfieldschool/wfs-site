@@ -1,0 +1,24 @@
+---
+# Old addresses that moved, so a link someone already shared still lands.
+# Add {from, to} pairs; each becomes a tiny page that forwards.
+pagination:
+  data: moved
+  size: 1
+  alias: r
+permalink: "{{ r.from }}"
+layout: false
+eleventyExcludeFromCollections: true
+moved:
+  - { from: "/w/winterplanting/", to: "/winter-farm-days/" }
+  - { from: "/w/winterplanting/2026-11-09/", to: "/winter-farm-days/#d-2026-11-09-winterfarm" }
+  - { from: "/w/winterplanting/2026-11-10/", to: "/winter-farm-days/#d-2026-11-10-winterfarm" }
+  - { from: "/w/winterplanting/2026-11-11/", to: "/winter-farm-days/" }
+  - { from: "/w/winterplanting/2026-11-13/", to: "/winter-farm-days/#d-2026-11-13-winterfarm" }
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url={{ r.to }}">
+<link rel="canonical" href="{{ site.url }}{{ r.to }}">
+<meta name="robots" content="noindex">
+<title>Moved</title></head>
+<body><p>This page has moved: <a href="{{ r.to }}">{{ r.to }}</a></p></body></html>
