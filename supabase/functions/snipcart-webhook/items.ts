@@ -11,6 +11,14 @@
 //   tix-2026-08-19-standard   (legacy)   -> date only, key unknown
 //   kit-2026-11-06-farmtryout            -> key 2026-11-06-farmtryout
 //   kit-2026-08-19            (legacy)   -> date only
+//   pass-winterfarm-2026-11-standard     -> a month price; the days it covers
+//                                           are in its metadata (below)
+//
+// Lines that cost nothing (kids, adults, days under a month price) are never
+// sent to Snipcart. The paid line they belong with carries them instead, as
+// item metadata written by wfsPay in wfs-basket.js:
+//   tix line:  { kids, adults }
+//   pass line: { days: [session keys], kids, adults }
 //
 // The key is the session file's name, which is DATE-SLUG. Tier ids never
 // contain "-", so the tier is whatever follows the last one.
@@ -50,9 +58,25 @@ export type Slot = {
   kits: number;
   kitAmount: number;
   tier: string;
+  kids: number;
+  adults: number;
 };
 
-type Item = { id?: string; quantity?: number; unitPrice?: number; price?: number };
+export function parsePass(id: string): { slug: string; month: string; tier: string } | null {
+  const m = /^pass-(.+)-(\d{4}-\d{2})-([a-z]+)$/.exec(typeof id === "string" ? id : "");
+  return m ? { slug: m[1], month: m[2], tier: m[3] } : null;
+}
+
+type Meta = { kids?: number; adults?: number; days?: string[] };
+type Item = { id?: string; quantity?: number; unitPrice?: number; price?: number;
+              metadata?: Meta | string | null };
+
+function metaOf(it: Item): Meta {
+  let m = it.metadata;
+  if (typeof m === "string") { try { m = JSON.parse(m); } catch { m = null; } }
+  return (m && typeof m === "object") ? m as Meta : {};
+}
+const count = (n: unknown) => Math.max(0, Math.min(20, Math.floor(Number(n) || 0)));
 
 /** Roll line items up per event. A legacy date-only line is folded into the
  *  keyed event on its date when there is exactly one — a kit added under the
@@ -63,7 +87,8 @@ export function rollUp(items: Item[]): Slot[] {
     const g = p.key ?? p.date;
     let s = slots.get(g);
     if (!s) {
-      s = { date: p.date, key: p.key, party: 0, amount: 0, kits: 0, kitAmount: 0, tier: "free" };
+      s = { date: p.date, key: p.key, party: 0, amount: 0, kits: 0, kitAmount: 0, tier: "free",
+            kids: 0, adults: 0 };
       slots.set(g, s);
     }
     return s;
@@ -72,12 +97,33 @@ export function rollUp(items: Item[]): Slot[] {
   for (const it of items ?? []) {
     const qty = it.quantity ?? 1;
     const unit = Number(it.unitPrice ?? it.price ?? 0) || 0;
+    const meta = metaOf(it);
+    const people = count(meta.kids) + count(meta.adults);
     const tix = parseTix(it.id ?? "");
     if (tix) {
       const s = slot(tix);
-      s.party += qty;
+      s.party += qty + people;
+      s.kids += count(meta.kids);
+      s.adults += count(meta.adults);
       s.amount += qty * unit;
       if (unit > 0 || s.tier === "free") s.tier = tix.tier!;
+      continue;
+    }
+    // a month price: one registration per covered day, the money on the first
+    const pass = parsePass(it.id ?? "");
+    if (pass) {
+      const days = (Array.isArray(meta.days) ? meta.days : [])
+        .filter((k) => typeof k === "string" && DATE.test(k.slice(0, 10)) && k[10] === "-")
+        .sort();
+      if (!days.length) console.warn("month line with no days in its metadata", it.id);
+      days.forEach((k, i) => {
+        const s = slot({ date: k.slice(0, 10), key: k });
+        s.party += 1 + people;
+        s.kids += count(meta.kids);
+        s.adults += count(meta.adults);
+        if (i === 0) s.amount += qty * unit;
+        s.tier = "month-" + pass.tier;
+      });
       continue;
     }
     const kit = parseKit(it.id ?? "");
@@ -97,6 +143,8 @@ export function rollUp(items: Item[]): Slot[] {
     t.amount += s.amount;
     t.kits += s.kits;
     t.kitAmount += s.kitAmount;
+    t.kids += s.kids;
+    t.adults += s.adults;
     if (s.tier !== "free" && (t.tier === "free" || s.amount > 0)) t.tier = s.tier;
     slots.delete(g);
   }

@@ -216,7 +216,7 @@
     });
 
     // per session: headcount, what the registrations cost, which tier was picked
-    var byKey={}, amount={}, tier={}, dateOf={}, kids={}, adults={};
+    var byKey={}, amount={}, tier={}, dateOf={}, kids={}, adults={}, passPaid={};
     lines().filter(function(l){ return l.kind==='reg'; })
            .forEach(function(l){
              var k=keyOf(l);
@@ -228,6 +228,17 @@
              // the people coming along are counted, not a tier of their own
              if(tr==='kids'){ kids[k]=(kids[k]||0)+l.qty; return; }
              if(tr==='adults'){ adults[k]=(adults[k]||0)+l.qty; return; }
+             // a day covered by a month line ("pass-SLUG-YYYY-MM-TYPE") is
+             // recorded as "month-TYPE"; the month's money goes on its first day
+             if(tr==='pass' && l.pass){
+               var pl=read()[l.pass];
+               tier[k]='month-'+l.pass.split('-').pop();
+               if(pl && pl.qty>0 && !passPaid[l.pass]){
+                 passPaid[l.pass]=1;
+                 amount[k]=(amount[k]||0)+pl.qty*(pl.price||0);
+               }
+               return;
+             }
              // if several tiers are mixed for one session, record the paid one
              if(tr && (!tier[k] || l.price>0)) tier[k]=tr;
            });
@@ -318,13 +329,15 @@
              shippable: d.itemShippable !== 'false',
              quantity:1 };
   }
-  async function setSnipQty(defId, qty){
+  async function setSnipQty(defId, qty, meta){
     var item=defItem(defId); if(!item) return false;
     var hit=snipItems().filter(function(i){ return i.id===item.id; })[0];
     try{
+      // metadata can't be changed in place, so an item carrying it is re-added
+      if(hit && meta && qty>0){ await Snipcart.api.cart.items.remove(hit.uniqueId); hit=null; }
       if(qty<=0){ if(hit) await Snipcart.api.cart.items.remove(hit.uniqueId); }
       else if(hit){ await Snipcart.api.cart.items.update({uniqueId:hit.uniqueId, quantity:qty}); }
-      else { item.quantity=qty; await Snipcart.api.cart.items.add(item); }
+      else { item.quantity=qty; if(meta) item.metadata=meta; await Snipcart.api.cart.items.add(item); }
       return true;
     }catch(e){ console.error('[wfs] snipcart write failed', defId, qty, e); return false; }
   }
@@ -344,8 +357,29 @@
         try{ await Snipcart.api.cart.items.remove(existing[i].uniqueId); }catch(e){}
       }
     }
+    /* The $0 lines (kids, adults, days under a month line) never reach
+     * Snipcart, so the order would lose them. Each paid line carries them as
+     * metadata, which the webhook backstop reads (snipcart-webhook/items.ts). */
+    var all=lines();
+    function peopleOn(k){
+      var n={kids:0, adults:0};
+      all.forEach(function(l){
+        if(keyOf(l)!==k) return;
+        var t=tierOf(l.id); if(t in n) n[t]+=l.qty;
+      });
+      return n;
+    }
+    function metaFor(l){
+      if(l.kind==='pass'){
+        var days=all.filter(function(x){ return x.pass===l.id; }).map(keyOf).filter(Boolean);
+        var n=days.length ? peopleOn(days[0]) : {kids:0, adults:0};
+        return {days:days, kids:n.kids, adults:n.adults};
+      }
+      if(l.kind==='reg') return peopleOn(keyOf(l));
+      return null;
+    }
     for(var j=0;j<paid.length;j++){
-      if(!(await setSnipQty('def-'+paid[j].id, paid[j].qty))){
+      if(!(await setSnipQty('def-'+paid[j].id, paid[j].qty, metaFor(paid[j])))){
         return {ok:false, error:'Could not hand that to the payment step.'};
       }
     }

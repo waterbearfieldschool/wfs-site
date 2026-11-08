@@ -132,14 +132,38 @@ def api(key, method, path, body=None, soft=False):
         die("%s %s -> %s %s" % (method, path, e.code, body_txt[:300]))
 
 
-def compose(row, sess, addr):
+def people_line(row):
+    """'4 (you + 2 kids, 1 adult)' when the split was recorded (0015), else
+    just the headcount."""
+    party = row.get("party_size") or 1
+    k, a = row.get("kids_count") or 0, row.get("adults_count") or 0
+    bits = []
+    if k:
+        bits.append("%d kid%s" % (k, "" if k == 1 else "s"))
+    if a:
+        bits.append("%d adult%s" % (a, "" if a == 1 else "s"))
+    return "%d (you + %s)" % (party, ", ".join(bits)) if bits else str(party)
+
+
+def compose(row, sess, addr, group=None):
     """Returns (subject, plain_text, html). Labels are bold in the HTML part;
     the plain part keeps the same labels so it reads the same way in a client
-    that won't render HTML."""
+    that won't render HTML.
+
+    `group`: several rows from one month-price registration (tier
+    "month-..."), sent as ONE email listing every date rather than one each.
+    `row` is the first of them."""
     s = session_for(row, sess)
     if not s:
         return None, None, None, "no session data for %s" % (
             row.get("session_key") or row.get("session_date"))
+    group_s = []
+    for g in (group or []):
+        gs = session_for(g, sess)
+        if not gs:
+            return None, None, None, "no session data for %s" % (
+                g.get("session_key") or g.get("session_date"))
+        group_s.append(gs)
 
     place = addr.get(s["place"]) or addr.get(s["location"]) or {}
     if not place.get("address"):
@@ -149,16 +173,28 @@ def compose(row, sess, addr):
     name  = (row.get("name") or "").strip() or "there"
     first = name.split()[0]
 
-    subject = "You're registered — %s, %s" % (s["title"], s["day"])
-
+    if len(group_s) > 1:
+        subject = "You're registered — %s, %d days" % (s["title"], len(group_s))
+        dates = "; ".join("%s%s" % (g["day"], (" (%s)" % g["focus"]) if g.get("focus") else "")
+                          for g in group_s)
+        details = [
+            ("Workshop", s["title"]),
+            ("Dates",    "%s · each %s" % (dates, s["time"])),
+            ("Price",    "month price"),
+        ]
+    else:
+        subject = "You're registered — %s, %s" % (s["title"], s["day"])
+        details = [
+            ("Workshop", s["title"]),
+            ("Focus",    s.get("focus") or ""),
+            ("Date",     "%s · %s" % (s["day"], s["time"])),
+        ]
     # (label, value) — order matters, and empties are dropped
-    details = [
-        ("Workshop", s["title"]),
-        ("Date",     "%s · %s" % (s["day"], s["time"])),
+    details += [
         ("Location", place["address"]),
         ("Meet",     place.get("meeting", "")),
         ("Parking",  place.get("parking", "")),
-        ("Number of registrants", str(party)),
+        ("Number of registrants", people_line(row)),
     ]
     # kit_count is the real number; wants_materials is the old boolean. Fall
     # back to it so this reads sensibly on rows written before the column
@@ -315,7 +351,10 @@ def main():
     base = ("rsvps?select=id,name,email,session,session_date,party_size,"
             "wants_materials,learn_next,%screated_at&confirmation_sent_at=is.null"
             "&order=created_at")
-    pending = api(key, "GET", base % "kit_count,session_key,", soft=True)
+    pending = api(key, "GET", base % "kit_count,session_key,tier,kids_count,adults_count,",
+                  soft=True)
+    if pending is None:
+        pending = api(key, "GET", base % "kit_count,session_key,", soft=True)
     if pending is None:
         pending = api(key, "GET", base % "kit_count,", soft=True)
         if pending is not None:
@@ -332,10 +371,28 @@ def main():
 
     log("%d to send%s" % (len(pending), " (dry run)" if dry else ""))
 
+    # A month-price registration writes one row per day; it gets one email.
+    # Grouped by person, type and the workshop + month the days belong to.
+    batches, by_month = [], {}
     for row in pending:
-        subject, text, html, problem = compose(row, sess, addr)
+        t = row.get("tier") or ""
+        s = session_for(row, sess)
+        if t.startswith("month-") and s:
+            g = (row["email"].lower(), t, s["slug"], (row.get("session_date") or "")[:7])
+            if g not in by_month:
+                by_month[g] = []
+                batches.append(by_month[g])
+            by_month[g].append(row)
+        else:
+            batches.append([row])
+
+    for rows in batches:
+        rows.sort(key=lambda r: r.get("session_date") or "")
+        row = rows[0]
+        subject, text, html, problem = compose(row, sess, addr,
+                                               group=rows if len(rows) > 1 else None)
         if problem:
-            log("SKIP id=%s — %s" % (row["id"], problem))
+            log("SKIP id=%s — %s" % (",".join(str(r["id"]) for r in rows), problem))
             continue
 
         if dry:
@@ -355,10 +412,12 @@ def main():
             log("FAILED id=%s to=%s — %s" % (row["id"], row["email"], err))
             continue
 
-        api(key, "PATCH", "rsvps?id=eq.%s" % row["id"],
-            {"confirmation_sent_at": datetime.now(timezone.utc).isoformat()})
-        log("sent id=%s to=%s (%s)" % (row["id"], row["email"],
-                                       row.get("session_key") or row["session_date"]))
+        for r in rows:
+            api(key, "PATCH", "rsvps?id=eq.%s" % r["id"],
+                {"confirmation_sent_at": datetime.now(timezone.utc).isoformat()})
+        log("sent id=%s to=%s (%s)" % (",".join(str(r["id"]) for r in rows), row["email"],
+                                       ", ".join(r.get("session_key") or r["session_date"]
+                                                 for r in rows)))
 
 
 if __name__ == "__main__":

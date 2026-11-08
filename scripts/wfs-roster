@@ -52,6 +52,20 @@ def mask(addr):
     return (user[:2] + "…" if len(user) > 2 else user) + "@" + dom
 
 
+def with_whom(r):
+    """'you + 2 kids, 1 adult', from the split recorded since 0015. None for
+    rows written before it (null), or when nobody came along."""
+    k, a = r.get("kids_count"), r.get("adults_count")
+    if k is None and a is None:
+        return None
+    bits = []
+    if k:
+        bits.append("%d kid%s" % (k, "" if k == 1 else "s"))
+    if a:
+        bits.append("%d adult%s" % (a, "" if a == 1 else "s"))
+    return ("you + " + ", ".join(bits)) if bits else None
+
+
 def main():
     a = sys.argv
     masked  = "--mask" in a
@@ -70,7 +84,11 @@ def main():
     cols = ("id,name,email,session,session_date,session_key,party_size,"
             "wants_materials,kit_count,tier,amount_paid,kit_amount,"
             "confirmation_sent_at,created_at")
-    rows = get(k, "rsvps?select=%s&order=created_at" % cols, soft=True)
+    # kids_count / adults_count only once 0015-kids-adults.sql has run
+    rows = get(k, "rsvps?select=%s,kids_count,adults_count&order=created_at" % cols,
+               soft=True)
+    if rows is None:
+        rows = get(k, "rsvps?select=%s&order=created_at" % cols, soft=True)
     have_confirm = rows is not None
     if not have_confirm:
         cols = "id,name,email,session,session_date,party_size,wants_materials,created_at"
@@ -145,7 +163,10 @@ def main():
             if kits:
                 flags.append("%d kit%s" % (kits, "" if kits == 1 else "s"))
             if r.get("tier"):
-                flags.append(r["tier"])
+                t = r["tier"]
+                # "month-standard": a day covered by a month price; the money
+                # is on the first day of that month's registration
+                flags.append("month price (%s)" % t[6:] if t.startswith("month-") else t)
             if paid:
                 flags.append("$%g" % paid)
             if have_confirm and not r.get("confirmation_sent_at"):
@@ -156,6 +177,9 @@ def main():
                 mask(email) if masked else email[:30],
                 people,
                 ", ".join(flags)))
+            who = with_whom(r)
+            if who:
+                print("  %-22s %-30s     %s" % ("", "", who))
 
         day_people = sum((x.get("party_size") or 1) for x in rs)
         bits = ["%d %s" % (day_people, "person" if day_people == 1 else "people")]

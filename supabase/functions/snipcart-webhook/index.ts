@@ -124,6 +124,8 @@ Deno.serve(async (req) => {
       p_kits: s.kits,
       p_meta: {
         tier: s.tier,
+        kids: s.kids,
+        adults: s.adults,
         amount: s.amount,
         kit_amount: s.kitAmount,
         order_token: orderToken,
