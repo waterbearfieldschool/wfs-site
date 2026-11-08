@@ -161,8 +161,8 @@ module.exports = [
     },
     // HTML (links, emphasis): rendered unescaped
     about: [
-      "How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? In our Transition Engineering series, we learn to build and repair working, decentralized systems in each of these areas.",
-      "November's focus is on <a href=\"https://www.youtube.com/watch?v=AsKzbXKYMOk\">mesh radio</a>: small, inexpensive radio devices (around $30) that are able to send and relay messages <em>without</em> relying on cellular towers or the internet. These devices connect to your smartphone via Bluetooth, then use LoRa (Long Range) radio technology to communicate with other mesh nodes up to several miles away, even if the cellular network or power grid is down.",
+      "Transition Engineering: How do we work on resilient technologies that allow us to work off grid in a decentralized way, across food, water, energy, communications, heating and cooling? Every month, we learn to build and repair working, decentralized systems in each of these areas.",
+      "November's focus is on <a href=\"https://www.youtube.com/watch?v=AsKzbXKYMOk\"><b>mesh radio</b></a>: small, inexpensive radio devices (around $30) that are able to send and relay messages <em>without</em> relying on cellular towers or the internet. These devices connect to your smartphone via Bluetooth, then use LoRa (Long Range) radio technology to communicate with other mesh nodes up to several miles away, even if the cellular network or power grid is down.",
       "In our meetings, we'll be learning to use pre-built mesh radio devices, how to build our own, and how to deploy mesh radio repeaters to extend the network."
     ],
     forWhom: "Adults and teens 14+.",
