@@ -98,9 +98,9 @@ module.exports = [
       calendar: true,
       // per group, per calendar month, by registration type; types not listed
       // here (free, teach) have no cap
-      monthCap: { standard: 100, supporter: 200 },
+      monthCap: { supporter: 100 },
       // a month that starts partway through costs less (Nov 2026 runs 9-20)
-      monthCapFor: { "2026-11": { standard: 50, supporter: 100 } },
+      monthCapFor: { "2026-11": { supporter: 50 } },
       // registration closes this many hours before a day starts
       bookAheadHours: 24,
     },
@@ -144,8 +144,8 @@ module.exports = [
       unit: "session",
       calendar: true,
       // PLACEHOLDERS, copied from Winter Farm Days until Don sets them
-      monthCap: { standard: 100, supporter: 200 },
-      monthCapFor: { "2026-11": { standard: 50, supporter: 100 } },
+      monthCap: { supporter: 100 },
+      monthCapFor: { "2026-11": { supporter: 50 } },
       bookAheadHours: 24,
     },
     // the month's focus is in the title while there is one focus a month
