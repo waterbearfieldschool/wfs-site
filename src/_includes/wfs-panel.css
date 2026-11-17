@@ -148,6 +148,8 @@
   .tcday.on .tcf,.tcday.on .tcl{color:#e7f1ea}
   .tcday.past,.tcday.full{opacity:.45;cursor:default;background:#f3f3ee;border-color:var(--line)}
   .tcn{font-weight:800;font-size:.86rem;line-height:1.1}
+  .tct{font-size:.66rem;font-weight:700;line-height:1.15;white-space:nowrap}
+  .tcday.on .tct{color:#fff}
   .tcf{font-size:.64rem;line-height:1.2;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tcl{font-size:.62rem;font-weight:800;color:#a8551f;margin-top:auto}
   .tclist{list-style:none;margin:10px 0 0;padding:0;font-size:.84rem;color:var(--muted)}
@@ -158,4 +160,5 @@
     .tcgrid{gap:3px}
     .tcday,.tcnum{min-height:46px}
     .tcf{display:none}
+    .tct{font-size:.58rem}
   }

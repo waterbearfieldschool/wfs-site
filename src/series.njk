@@ -73,7 +73,7 @@ eleventyExcludeFromCollections: true
       <div class="wband" style="background:linear-gradient(transparent,{{ w.color }}f2)"><h1>{{ w.title }}</h1></div>
     </div>
 
-    <p class="wblurb">{{ w.series.when }}{% if not w.series.whenHasTime %} · {{ first.time }}{% endif %} · {{ first.place }}</p>
+    <p class="wblurb">{% if not w.series.calendar %}{{ w.series.when }}{% if not w.series.whenHasTime %} · {{ first.time }}{% endif %} · {% endif %}{{ first.place }}</p>
 
     <div class="wsec">
       {% for p in w.about %}<p>{{ p | safe }}</p>{% endfor %}
@@ -174,7 +174,7 @@ eleventyExcludeFromCollections: true
     </div>
 
     <dl class="dc-facts">
-      <div><dt>When</dt><dd>{{ w.series.when }}{% if not w.series.whenHasTime %} &middot; {{ first.time }}{% endif %}</dd></div>
+      <div><dt>When</dt><dd>{% if w.series.calendar %}Times vary by day: see the calendar above{% else %}{{ w.series.when }}{% if not w.series.whenHasTime %} &middot; {{ first.time }}{% endif %}{% endif %}</dd></div>
       <div><dt>Where</dt><dd>{{ w.location }}<br><span class="muted">{{ w.locationNote }}</span></dd></div>
       <div><dt>Who</dt><dd>{{ w.forWhom }}</dd></div>
       <div><dt>Bring</dt><dd>{{ w.bring }}</dd></div>

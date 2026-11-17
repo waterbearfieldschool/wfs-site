@@ -293,7 +293,9 @@ eleventyExcludeFromCollections: true
   .dc2-focus{font-size:.84rem;color:#8a6d1f;margin:-2px 0 6px}
   .dc2-cardfocus b{color:var(--accent-d)}
   .dc2-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 12px}
-  .dc2-chip{font-size:.76rem;font-weight:700;color:var(--accent-d);text-decoration:none;border:1.5px solid #e2d6b6;background:#fffaf0;border-radius:7px;padding:3px 8px}
+  .dc2-chip{font-size:.76rem;color:var(--accent-d);text-decoration:none;border:1.5px solid #e2d6b6;background:#fffaf0;border-radius:7px;padding:3px 8px;display:inline-flex;flex-direction:column;align-items:center;line-height:1.2}
+  .dc2-chip b{font-weight:700}
+  .dc2-chip small{font-size:.68rem;font-weight:600;color:var(--muted)}
   .dc2-chip:hover{border-color:var(--accent)}
   .dc2-main h3 a{color:inherit;text-decoration:none}
   .dc2-main h3 a:hover{text-decoration:underline}
@@ -484,7 +486,9 @@ eleventyExcludeFromCollections: true
         <img src="{{ s.img }}"{% if s.imgPos %} style="object-position:{{ s.imgPos }}"{% endif %} alt="">
         <div class="dc2-main">
           {%- set href = s.series.path if s.series else s.path %}
+          {%- if not (s.series and s.series.calendar) %}
           <a class="dc2-date" href="{{ href }}">{% if s.proposed %}Date TBA{% elif s.series %}{{ s.series.when }}{% if not s.series.whenHasTime %} · {{ s.time }}{% endif %}{% else %}{{ s.day }} · {{ s.time }}{% endif %}</a>
+          {%- endif %}
           <h3><a href="{{ href }}">{{ s.title }}</a></h3>
           <div class="dc2-meta">{{ s.place }}</div>
           {%- if s.series and s.series.calendar %}
@@ -497,7 +501,7 @@ eleventyExcludeFromCollections: true
           {%- if s.cardFocus %}<p class="dc2-blurb dc2-cardfocus"><b>{{ s.cardFocus.label }}</b> {{ s.cardFocus.text }}</p>{% endif %}
           <div class="dc2-chips">
             {%- for d in run %}
-            <a class="dc2-chip" href="{{ s.series.path }}#d-{{ d.key }}" data-date="{{ d.date }}" data-focus="{{ d.focus or '' }}">{{ d.day | replace(" · ", " ") }}</a>
+            <a class="dc2-chip" href="{{ s.series.path }}#d-{{ d.key }}" data-date="{{ d.date }}" data-focus="{{ d.focus or '' }}"><b>{{ d.day | replace(" · ", " ") }}</b><small>{{ d.time | replace(" to ", "–") | replace(" AM", "am") | replace(" PM", "pm") }}</small></a>
             {%- endfor %}
           </div>
           {%- else %}
@@ -516,7 +520,7 @@ eleventyExcludeFromCollections: true
                   <div><dt>Where</dt><dd>{{ s.location }}<br><span style="color:var(--muted)">{{ s.locationNote }}</span></dd></div>
                   <div><dt>Who</dt><dd>{{ s.forWhom }}</dd></div>
                   <div><dt>Bring</dt><dd>{{ s.bring }}</dd></div>
-                  <div><dt>When</dt><dd>{% if s.proposed %}Date to be announced{% if s.time %} &middot; likely {{ s.time }}{% endif %}{% elif s.series %}{{ s.series.when }}{% if not s.series.whenHasTime %} &middot; {{ s.time }}{% endif %}{% else %}{{ s.day }} &middot; {{ s.time }}{% endif %}</dd></div>
+                  <div><dt>When</dt><dd>{% if s.proposed %}Date to be announced{% if s.time %} &middot; likely {{ s.time }}{% endif %}{% elif s.series and s.series.calendar %}See the dates below; times vary by day{% elif s.series %}{{ s.series.when }}{% if not s.series.whenHasTime %} &middot; {{ s.time }}{% endif %}{% else %}{{ s.day }} &middot; {{ s.time }}{% endif %}</dd></div>
                 </dl>
               </div>
             </details>
@@ -825,7 +829,7 @@ eleventyExcludeFromCollections: true
     box.querySelectorAll('.dc2-chip[data-date]').forEach(function(c){
       if(c.dataset.date<today) c.remove(); else if(!next) next=c;
     });
-    var f=box.parentNode.querySelector('[data-focus] b');
+    var f=box.parentNode.querySelector('.dc2-focus b');
     if(f && next && next.dataset.focus) f.textContent=next.dataset.focus;
   });
 })();

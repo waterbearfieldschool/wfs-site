@@ -296,6 +296,7 @@
         html+='<button type="button" class="'+cls+'"'+(past||full?' disabled':' data-key="'+d.dataset.key+'"')
           +' aria-pressed="'+(on?'true':'false')+'" title="'+esc(nameOf(d)+(d.dataset.focus?' — '+d.dataset.focus:''))+'">'
           +'<span class="tcn">'+n+'</span>'
+          +'<span class="tct">'+esc(shortTime(d.dataset.time))+'</span>'
           +(d.dataset.focus?'<span class="tcf">'+esc(d.dataset.focus)+'</span>':'')
           +(note?'<span class="tcl">'+note+'</span>':'')
           +'</button>';
@@ -310,6 +311,8 @@
     });
     cal.innerHTML=html;
   }
+  // "10 AM to 12 PM" -> "10am–12pm", small enough for a calendar square
+  function shortTime(t){ return String(t||'').replace(' to ','–').replace(/ AM/g,'am').replace(/ PM/g,'pm'); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
