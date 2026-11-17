@@ -1,7 +1,7 @@
 ---
 date: '2026-11-19'
 day: Thu · Nov 19
-time: 10 AM to 12 PM
+time: 1 PM to 4 PM
 workshop: winterfarm
 focus: Winter Planting & Trail Hike
 about:
