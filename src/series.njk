@@ -90,7 +90,11 @@ eleventyExcludeFromCollections: true
       </div>
       <div role="radiogroup" aria-label="Registration type">
       {%- for t in registrationTypes %}
-      {%- if not t.people and (not first.freeOnly or t.price == 0) %}
+      {#- a paid type is offered only if some date still ahead offers it; when
+          every remaining date is free-only, step 1 is just the $0 types -#}
+      {%- set anyPaid = false %}
+      {%- for x in ws %}{% if not x.isPast and not x.freeOnly %}{% set anyPaid = true %}{% endif %}{% endfor %}
+      {%- if not t.people and (t.price == 0 or anyPaid) %}
       {%- set p = first.ticketPrice if (t.id == "standard" and first.ticketPrice) else t.price %}
       <div class="trow tpick{% if t.price == 0 %} tfree{% endif %}"
            role="radio" aria-checked="false" tabindex="0"
