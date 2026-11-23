@@ -163,6 +163,9 @@ eleventyExcludeFromCollections: true
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   @media(max-width:820px){.cards{grid-template-columns:1fr 1fr}}
   @media(max-width:560px){.cards{grid-template-columns:1fr}.top nav{display:none}}
+  .jdates{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .jdate{font-size:.74rem;font-weight:700;color:#4f6675;text-decoration:none;border:1.5px solid #d6dee5;background:#f6f8fa;border-radius:7px;padding:3px 8px}
+  .jdate:hover{border-color:#4f6675;text-decoration:underline}
   .card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(0,0,0,.05)}
   .card .band{color:#fff;padding:12px 16px 10px;text-align:center}
   .card .band .day{font-size:1.28rem;font-weight:800;line-height:1.05}
@@ -553,20 +556,33 @@ eleventyExcludeFromCollections: true
 
   <section class="sec sec-journal" id="journal" data-name="Journal" data-blurb="Field Day write-ups and project updates, with photos." data-accent="#4f6675" data-tint="#eef1f4" data-bd="#d6dee5">
     <h2 class="grp">Journal</h2>
-    {%- if collections.journalFeed.length %}
+    {%- if collections.journalGrouped.length %}
     <div class="cards">
-      {%- for s in collections.journalFeed %}
-      {%- if "session" in s.data.tags %}
-      <article class="card jcard pastday" data-date="{{ s.data.sessionSlug | truncate(10, true, "") }}"{% if not s.data.isPast %} hidden{% endif %}>
-        <img class="cardimg" src="{% if s.data.photos and s.data.photos.length %}{{ s.data.photoDir }}{{ s.data.photos[0] }}{% else %}{{ s.data.img }}{% endif %}" alt="" loading="lazy">
+      {%- for e in collections.journalGrouped %}
+      {%- if e.kind == "group" %}
+      {#- one card per workshop; its dates (oldest first) each link to that
+          day's write-up. Future dates are hidden here and by the script below;
+          the card itself hides if none of its dates have passed yet. -#}
+      {%- set latest = e.items | last %}
+      {%- set anyPast = false %}
+      {%- set coverItem = null %}
+      {%- for d in e.items %}{% if d.data.isPast %}{% set anyPast = true %}{% if d.data.photos and d.data.photos.length %}{% set coverItem = d %}{% endif %}{% endif %}{% endfor %}
+      {%- set cover = coverItem or latest %}
+      <article class="card jcard jgroup"{% if not anyPast %} hidden{% endif %}>
+        <img class="cardimg" src="{% if cover.data.photos and cover.data.photos.length %}{{ cover.data.photoDir }}{{ cover.data.photos[0] }}{% else %}{{ cover.data.img }}{% endif %}" alt="" loading="lazy">
         <div class="body">
-          <div class="when">{{ s.data.day }}{% if s.data.place %} &middot; {{ s.data.place }}{% endif %}</div>
-          <h3>{{ s.data.heading }}</h3>
-          <div class="desc">{{ s.data.cardText }}</div>
-          <div class="foot"><a class="btn-reg" href="{{ s.url }}">Read &rarr;</a></div>
+          {%- if latest.data.place %}<div class="when">{{ latest.data.place }}</div>{% endif %}
+          <h3>{{ e.heading }}</h3>
+          <div class="desc">{{ latest.data.cardText }}</div>
+          <div class="jdates">
+            {%- for d in e.items %}
+            <a class="jdate pastdate" href="{{ d.url }}" data-date="{{ d.data.sessionSlug | truncate(10, true, "") }}"{% if not d.data.isPast %} hidden{% endif %}>{{ d.data.day }}</a>
+            {%- endfor %}
+          </div>
         </div>
       </article>
       {%- else %}
+      {%- set s = e.item %}
       <article class="card jcard">
         {%- if s.data.image %}
         <img class="cardimg" src="{{ s.data.image }}" alt="" loading="lazy">
@@ -760,6 +776,15 @@ eleventyExcludeFromCollections: true
     if(!window.wfsIsPast) return;
     document.querySelectorAll('.pastday').forEach(function(c){
       c.hidden=!window.wfsIsPast(c.dataset.date);
+    });
+    // grouped workshop cards: show the dates that have passed; hide a card
+    // until at least one of its dates has
+    document.querySelectorAll('.jgroup').forEach(function(card){
+      var any=false;
+      card.querySelectorAll('.pastdate').forEach(function(a){
+        var past=window.wfsIsPast(a.dataset.date); a.hidden=!past; any=any||past;
+      });
+      card.hidden=!any;
     });
     // journal posts are always shown; hide the section only if nothing is
     var shown=document.querySelectorAll('.jcard:not([hidden])').length;

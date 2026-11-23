@@ -57,6 +57,36 @@ module.exports = function(eleventyConfig) {
     return days.concat(posts).sort((a, b) => b.date - a.date);
   });
 
+  // The homepage Journal, grouped: every Field Day with the same heading (the
+  // workshop's title, or a session's own `project`) becomes ONE entry listing
+  // all its dates, oldest first; journal posts stay as single entries. Ordered
+  // by each entry's most recent date. Which dates have passed is decided on
+  // the page against the visitor's clock (see .pastdate in index.njk).
+  eleventyConfig.addCollection("journalGrouped", (api) => {
+    const days = api
+      .getFilteredByTag("session")
+      .filter((item) => !item.data.proposed)
+      .filter((item) => !item.data.hideFromRecent);
+    const groups = new Map();
+    for (const d of days) {
+      const key = d.data.heading;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(d);
+    }
+    const entries = [];
+    for (const [heading, items] of groups) {
+      items.sort((a, b) => a.date - b.date);
+      // order by the most recent date that has happened (as of the build)
+      const past = items.filter((i) => i.data.isPast);
+      const ref = past.length ? past[past.length - 1] : items[items.length - 1];
+      entries.push({ kind: "group", heading, items, date: ref.date });
+    }
+    for (const post of api.getFilteredByTag("journal").filter((i) => !i.data.hideFromRecent)) {
+      entries.push({ kind: "post", item: post, date: post.date });
+    }
+    return entries.sort((a, b) => b.date - a.date);
+  });
+
   // "Fri · Aug 7" — matches the `day:` style Field Days use. UTC, because a
   // YAML date is midnight UTC and would slip a day in a western timezone.
   // "Oct 15" — short form for the hero slideshow labels.
