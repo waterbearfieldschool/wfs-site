@@ -111,6 +111,8 @@ module.exports = () => fs
       // set when the category is a series (see workshops.js): the schedule
       // shows one card for the run, on its last date, linking to series.path
       series: w.series || null,
+      // tie-break for sessions on the same date (see the sort below)
+      order: w.order == null ? 50 : w.order,
       // display name for the kit, from materials.label:
       //   "a toolbox" -> "Toolbox", "solar panel + motor kit" -> "Solar panel + motor kit"
       kitName: fm.materials
@@ -148,7 +150,11 @@ module.exports = () => fs
       })(),
     };
   })
-  .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+  // by date; on the same date, by the workshop's `order` (lower first, e.g.
+  // Winter Farm before Resilient Design), then by key
+  .sort((a, b) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 :
+    (a.order - b.order) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
   // mark the last date of each series, which carries the series' one card
   .map((s, i, all) => {
     s.seriesLast = !!s.series &&

@@ -87,6 +87,7 @@ module.exports = [
   },
   {
     slug: "winterfarm",
+    order: 1,   // listed first when it shares a date with another program
     // One program, run as a series: kids and caregivers, 10-12, several
     // mornings a week, each day with its own focus (the session file's
     // `focus`). Pick days one at a time; past the month cap the days are
@@ -132,6 +133,7 @@ module.exports = [
   },
   {
     slug: "resilience",
+    order: 2,
     // Second winter program (Nov 2026; called Transition Engineering for its
     // first hour live): adults, evenings and Saturday mornings,
     // one focus per month. Same machinery as winterfarm.
