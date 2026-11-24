@@ -105,7 +105,7 @@ module.exports = [
       bookAheadHours: 24,
     },
     cartShort: "Winter Farm Day",
-    title: "Winter Farm Days: Planting & Hiking",
+    title: "Winter Farm Days: Planting & Nature Walk",
     short: "Winter Farm",
     color: "#8a6d1f",
     img: "/assets/images/sessions/2026-10-23-afterschool/lettuce-transplanting.jpg",
@@ -114,7 +114,7 @@ module.exports = [
     // shown on the homepage card under the blurb
     cardFocus: {
       label: "December focus:",
-      text: "Planting winter lettuce in the hoop house, and building cold frames from storm windows and pallets."
+      text: "Planting greens in the hoop house, and building cold frames from recycled pallets."
     },
     about: [
       "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops, and Winter Farm Days are how we'll look after it: planting, watering, and checking on what's growing, alongside cold frames, rain barrels, solar, mapping the farm, and zines.",
