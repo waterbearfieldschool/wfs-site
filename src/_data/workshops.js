@@ -113,8 +113,8 @@ module.exports = [
     blurb: "Mornings on the farm for kids and their grown-ups: planting, cold frames, rain barrels, solar, mapping, zines. Come for a day, a few, or the whole month.",
     // shown on the homepage card under the blurb
     cardFocus: {
-      label: "November focus:",
-      text: "Planting winter crops in the hoop house, and going for short plant identification walks in the woods."
+      label: "December focus:",
+      text: "Planting winter lettuce in the hoop house, and building cold frames from storm windows and pallets."
     },
     about: [
       "We've just cleared a hoop house at Hannan Healthy Foods to grow some winter crops, and Winter Farm Days are how we'll look after it: planting, watering, and checking on what's growing, alongside cold frames, rain barrels, solar, mapping the farm, and zines.",
