@@ -143,9 +143,7 @@ module.exports = [
       whenHasTime: true,
       unit: "session",
       calendar: true,
-      // PLACEHOLDERS, copied from Winter Farm Days until Don sets them
-      monthCap: { supporter: 100 },
-      monthCapFor: { "2026-11": { supporter: 50 } },
+      // no month price for this series (Nov 2026: Winter Farm only)
       bookAheadHours: 24,
     },
     // the month's focus is in the title while there is one focus a month
