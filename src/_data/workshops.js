@@ -137,7 +137,7 @@ module.exports = [
     // one focus per month. Same machinery as winterfarm.
     series: {
       path: "/resilience-engineering/",
-      when: "Mon & Fri 6–8 PM · Sat 10 AM–12 PM",
+      when: "Afternoons, 3:30–6 PM",
       // `when` already says the times (they differ by day), so pages don't
       // append the first session's time to it
       whenHasTime: true,
@@ -157,7 +157,7 @@ module.exports = [
     blurb: "Resilience engineering: practical, decentralized approaches to food, water, energy, communications, heating and cooling.",
     // shown on the homepage card under the blurb
     cardFocus: {
-      label: "November focus: Mesh Radio.",
+      label: "December focus: Intro to Mesh Radio.",
       text: "Learn to use and build inexpensive radios that allow for local, secure communication even if the grid is down."
     },
     // HTML (links, emphasis): rendered unescaped
