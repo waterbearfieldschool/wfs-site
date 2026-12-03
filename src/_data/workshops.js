@@ -145,6 +145,9 @@ module.exports = [
       whenHasTime: true,
       unit: "session",
       calendar: true,
+      // one session per registration: step 3 is pick-one, no shortcuts
+      // (Dec 2026, Don's call)
+      single: true,
       // no month price for this series (Nov 2026: Winter Farm only)
       bookAheadHours: 24,
     },

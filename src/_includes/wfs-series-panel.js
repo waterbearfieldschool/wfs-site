@@ -9,6 +9,8 @@
    - calendar: step 3 is drawn as month grids with shortcut buttons ("Every
      Mon", "All of November"). The .tdate rows stay the source of truth; the
      calendar only ticks and reads their checkboxes.
+   - single: one date per registration. Ticking a date unticks the others,
+     and the calendar has no shortcut buttons.
    - cap (monthCap): per type, the most a group pays for one calendar month.
      Once a month's days would cost at least that, those days go in the basket
      as $0 "-pass" lines and the money goes on one month line
@@ -35,6 +37,11 @@
   var count={kids:0, adults:0};        // step 2
   function party(){ return 1+count.kids+count.adults; }
   function checkOf(d){ return d.querySelector('.tdcheck'); }
+  // single mode: d is now the only ticked date
+  function only(d){
+    if(!CFG.single) return;
+    dates.forEach(function(x){ if(x!==d) checkOf(x).checked=false; });
+  }
   function ticked(){ return dates.filter(function(d){ return checkOf(d).checked; }); }
   function carrier(d, t){ return d.querySelector('.tcarrier[data-tier="'+t+'"]'); }
   function carriers(d){ return [].slice.call(d.querySelectorAll('.tcarrier')); }
@@ -225,6 +232,7 @@
     var cb=e.target.closest('.tdcheck'); if(!cb) return;
     var d=cb.closest('.tdate');
     if(cb.checked && !tickable(d)) cb.checked=false;
+    if(cb.checked) only(d);
     draw();
   });
 
@@ -235,6 +243,7 @@
     var cb=checkOf(d);
     if(!cb.checked && !tickable(d)) return;
     cb.checked=!cb.checked;
+    if(cb.checked) only(d);
     draw();
   }
   // a shortcut ticks every open date it covers; pressed again, it unticks them
@@ -274,7 +283,7 @@
       if(o && o.capped) html+='<span class="tccap on">Month price ✓</span>';
       else if(capOf(m, tier)) html+='<span class="tccap">Month price $'+capOf(m, tier)+'</span>';
       html+='</div>';
-      if(open.length){
+      if(open.length && !CFG.single){
         // one shortcut per weekday this program meets, then the whole month
         var wds={}; open.forEach(function(d){ wds[dow(d)]=1; });
         html+='<div class="tcshorts">';
@@ -415,7 +424,7 @@
   var want=/^#d-(.+)$/.exec(location.hash||'');
   if(want){
     var d=byKey(want[1]);
-    if(d && !checkOf(d).checked && tickable(d, true)){ checkOf(d).checked=true; draw(); }
+    if(d && !checkOf(d).checked && tickable(d, true)){ checkOf(d).checked=true; only(d); draw(); }
     box.scrollIntoView({block:'start'});
   }
 })();

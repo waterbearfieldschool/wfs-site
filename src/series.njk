@@ -86,7 +86,7 @@ eleventyExcludeFromCollections: true
     <div class="tix" id="seriesChoose">
       <div class="tix-head">
         <h2>1. How would you like to register?</h2>
-        <p class="tixnote">One registration per group, for every {{ w.series.unit }} you choose below. Pick one.</p>
+        <p class="tixnote">One registration per group, for {% if w.series.single %}the {{ w.series.unit }}{% else %}every {{ w.series.unit }}{% endif %} you choose below. Pick one.</p>
       </div>
       <div role="radiogroup" aria-label="Registration type">
       {%- for t in registrationTypes %}
@@ -130,8 +130,8 @@ eleventyExcludeFromCollections: true
       {%- endif %}
       {%- endfor %}
 
-      <div class="tsub">3. Which {{ w.series.unit }}s?</div>
-      <p class="tpplnote">As many as you like.{% if w.series.monthCap %} Past a few {{ w.series.unit }}s in a month, you pay the month price instead.{% endif %}</p>
+      <div class="tsub">3. Which {{ w.series.unit }}{% if not w.series.single %}s{% endif %}?</div>
+      <p class="tpplnote">{% if w.series.single %}Pick one. To come to another, register for it separately.{% else %}As many as you like.{% endif %}{% if w.series.monthCap %} Past a few {{ w.series.unit }}s in a month, you pay the month price instead.{% endif %}</p>
       {%- if w.series.calendar %}
       {#- filled by wfs-series-panel.js from the rows below, which stay as the
           no-JS fallback and as the source of truth for what's ticked -#}
@@ -197,7 +197,7 @@ eleventyExcludeFromCollections: true
   <script>{% include "wfs-basket.js" %}</script>
   <script>{% include "wfs-basket-ui.js" %}</script>
   <script>window.WFS_SERIES_UNIT={{ w.series.unit | dump | safe }};
-  window.WFS_SERIES={slug:{{ w.slug | dump | safe }}, title:{{ w.title | dump | safe }}, cap:{{ (w.series.monthCap or {}) | dump | safe }}, capFor:{{ (w.series.monthCapFor or {}) | dump | safe }}, aheadHours:{{ w.series.bookAheadHours or 0 }}, calendar:{{ "true" if w.series.calendar else "false" }}};</script>
+  window.WFS_SERIES={slug:{{ w.slug | dump | safe }}, title:{{ w.title | dump | safe }}, cap:{{ (w.series.monthCap or {}) | dump | safe }}, capFor:{{ (w.series.monthCapFor or {}) | dump | safe }}, aheadHours:{{ w.series.bookAheadHours or 0 }}, calendar:{{ "true" if w.series.calendar else "false" }}, single:{{ "true" if w.series.single else "false" }}};</script>
   <script>{% include "wfs-series-panel.js" %}</script>
 </body>
 </html>
